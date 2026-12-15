@@ -1,17 +1,15 @@
 import * as T from 'three'
 import { createRig } from './hero.js'
-import { Sculpt, cos, sin, disk, matte, enamel, vec, smooth } from './mesh.js'
+import { Sculpt, cos, sin, disk, matte, vec, smooth } from './mesh.js'
 
 export const neighborSite = { x: -2.02, z: -1.46, r: 0.69 }
 
-function outfit(head, spine) {
+function outfit(head) {
   const cap = new Sculpt(),
-    beard = new Sculpt(),
-    eyes = new Sculpt()
+    beard = new Sculpt()
   const fleece = 0xffe0ac,
     leather = 0x88402c,
-    wool = 0xfffcf0,
-    ink = 0x281b2b
+    wool = 0xfffcf0
   cap.profile(
     [
       [0.406, 0.444, 0.425],
@@ -102,52 +100,10 @@ function outfit(head, spine) {
       0xfff1cd,
       [0, 1, 0],
     )
-    eyes.organic(s * 0.175, 0, 0.419, 0.046, 0.067, 0.033, ink, 10, 6, 0.008)
-    eyes.organic(s * 0.163, 0.022, 0.449, 0.014, 0.016, 0.007, 0xffffff, 7, 4, 0.01)
-    beard.organic(s * 0.285, 0.214, 0.368, 0.068, 0.033, 0.027, 0xff7a57, 9, 5, 0.024)
-    cap.sweep(
-      [
-        [s * 0.085, 0.379, 0.439, 0.019],
-        [s * 0.158, 0.392, 0.418, 0.031],
-        [s * 0.233, 0.385, 0.373, 0.018],
-      ],
-      7,
-      wool,
-    )
   }
-  beard.organic(0, 0.205, 0.479, 0.095, 0.078, 0.084, 0xfa8341, 12, 8, 0.021)
   cap.organic(0, 0.593, 0.543, 0.083, 0.082, 0.038, 0xe59423, 10, 7, 0.027)
   cap.organic(0, 0.6, 0.563, 0.06, 0.058, 0.025, 0xffcf49, 10, 7, 0.009)
-  const scarf = new Sculpt()
-  scarf.profile(
-    [
-      [0.242, 0.313, 0.244],
-      [0.266, 0.359, 0.286],
-      [0.345, 0.374, 0.301],
-      [0.394, 0.305, 0.247],
-    ],
-    18,
-    0xdb1932,
-  )
-  scarf.sweep(
-    [
-      [0.234, 0.295, 0.171, 0.106, 0.05],
-      [0.266, 0.158, 0.226, 0.101, 0.052],
-      [0.214, 0.045, 0.248, 0.104, 0.042],
-      [0.198, -0.046, 0.249, 0.11, 0.04, 0xffad35],
-      [0.196, -0.079, 0.252, 0.102, 0.039],
-    ],
-    8,
-    0xf82f31,
-    [1, 0, 0],
-    0.41,
-  )
-  for (const h of [-0.127, 0.016, 0.159]) scarf.organic(0, h, 0.27, 0.035, 0.037, 0.032, 0xffc53b, 7, 5, 0.01)
-  const lids = eyes.mesh(enamel)
-  lids.position.y = 0.291
-  head.add(cap.mesh(matte), beard.mesh(matte), lids)
-  spine.add(scarf.mesh(matte))
-  return lids
+  head.add(cap.mesh(matte), beard.mesh(matte))
 }
 
 export function neighbor(scene, bytes) {
@@ -156,7 +112,7 @@ export function neighbor(scene, bytes) {
   body.name = 'Neighbor'
   body.scale.setScalar(1.106)
   body.position.set(x, 0.002, z)
-  const lids = outfit(head, spine)
+  outfit(head)
   scene.add(body)
   disk(scene, x, 0.013, z, 0.76, 0.56, 0.52)
   const anchor = vec()
@@ -192,7 +148,6 @@ export function neighbor(scene, bytes) {
     spine.rotation.set(0, 0.22 * look, 0)
     spine.scale.y = 1 + 0.009 * sin(t * 2.34)
     head.rotation.set(pitch + 0.009 * sin(t * 2.34), 0.78 * look, -0.018 + 0.014 * sin(t * 1.76), 'YXZ')
-    lids.scale.y = 1 - 0.95 * Math.pow(Math.max(0, cos(1.74 * t - 3.2)), 210)
 
     // A short greeting on approach, followed by a long quiet interval.
     // Separate entry/exit radii avoid repeated waves near the boundary.
@@ -209,8 +164,8 @@ export function neighbor(scene, bytes) {
       // Keep the shoulder steady through both arcs. Lead with the upper
       // arm on the way up and let the forearm unfold first on the way down.
       const lift = s < 0 ? raise : 0
-      arm.rotation.set(-0.11 + 0.28 * lift, -0.39 * lift, s * (-0.396 + 1.392 * lift), 'YXZ')
-      elbow.rotation.set(-0.127 + 0.84 * lift, 0, s < 0 ? -(0.96 * fold + 0.37 * swing) : 0, 'ZYX')
+      arm.rotation.set(-0.11 + 0.1 * lift, 0.5 * lift, s * (-0.396 + 1.392 * lift), 'YXZ')
+      elbow.rotation.set(-0.127 + 0.17 * lift, 0, s < 0 ? -(0.91 * fold + 0.37 * swing) : 0, 'ZYX')
     }
     visibility = damp(visibility, 1 - smooth(3.05, 4.85, distance), 9, dt)
     return visibility

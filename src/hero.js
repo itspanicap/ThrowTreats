@@ -2,7 +2,7 @@ import * as T from 'three'
 import { paint, sin, cos, smooth } from './mesh.js'
 import { santaHat } from './hat.js'
 
-export function createRig(bytes, coat = false) {
+export function createRig(bytes, neighbor = false) {
   const count = new Uint16Array(bytes, 0, 1)[0]
   const pos = Float32Array.from(new Int16Array(bytes, 2, 3 * count), (i) => i / 12000)
   // Tuck the hidden crown under the fixed cuff. This preserves the closed
@@ -22,8 +22,8 @@ export function createRig(bytes, coat = false) {
   const colors = []
   const body = new T.SkinnedMesh(
     geo,
-    coat
-      ? paint({ rim: 0.22, gloss: 0.042 })
+    neighbor
+      ? paint({ rim: 0.4, gloss: 0.18 })
       : paint({
           color: 0xffbe09,
           rim: 0.48,
@@ -66,19 +66,8 @@ export function createRig(bytes, coat = false) {
     // Lock the ribs to the chest and start the blend only inside the socket.
     // The inside elbow and forearm are separated from the trunk in the bind pose.
     const arm = y < 0.5 ? 0 : smooth(0.306, 0.403, x) * (1 - smooth(1.247, 1.309, y))
-    if (coat) {
-      const cloth =
-        y > 1.298
-          ? 0xffbc6b
-          : arm > 0.5 && y < 0.882
-            ? 0xeb4628
-            : y < 0.252
-              ? 0x572c2a
-              : y < 0.638 && arm < 0.3
-                ? 0x183866
-                : 0x0399bb
-      const c = new T.Color(cloth)
-      if (y > 0.251 && y < 0.3) c.set(0xefe5d3)
+    if (neighbor) {
+      const c = new T.Color(arm > 0.5 && y < 0.882 ? 0xff4028 : 0x14cde4)
       colors.push(c.r, c.g, c.b)
     }
     const lower = 1 - smooth(0.58, 0.807, y)
@@ -106,7 +95,7 @@ export function createRig(bytes, coat = false) {
   }
   geo.setAttribute('skinIndex', new T.Uint16BufferAttribute(ids, 4))
   geo.setAttribute('skinWeight', new T.Float32BufferAttribute(weights, 4))
-  if (coat) geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  if (neighbor) geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   body.normalizeSkinWeights()
   body.bind(new T.Skeleton(bones))
   return { body, hips, spine, head, sides }

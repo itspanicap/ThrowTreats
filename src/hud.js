@@ -33,7 +33,7 @@ export function greeting(anchor, t, visibility) {
   const label = document.getElementById('greeting')
   const x = ((anchor.x + 1) * innerWidth) / 2,
     y = ((1 - anchor.y) * innerHeight) / 2
-  const gap = Math.min(innerWidth, innerHeight) * 0.012 + 10
+  const gap = Math.min(innerWidth, innerHeight) * 0.026 + 14
   // Attenuate at the viewport edges as well as with distance from the player.
   const edge = Math.min(x, innerWidth - x, y - gap, innerHeight + gap - y)
   const alpha = visibility * smooth(0, 32, edge)

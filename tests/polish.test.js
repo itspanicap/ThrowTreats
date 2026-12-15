@@ -262,3 +262,19 @@ test('greeting fades with distance, stays still between waves and never waves fr
   assert.ok(sample(2, 45) > 0.99)
   assert.ok(Math.abs(elbow.rotation.z) > 0.7)
 })
+
+test('the greeting hand stays in front of the chest throughout the wave', () => {
+  const { body, animate } = neighbor(new T.Scene(), Uint8Array.from(readFileSync('src/body.bin')).buffer)
+  const elbow = body.getObjectByName('Elbow.R')
+  const chest = body.getObjectByName('Chest')
+  for (let i = 0; i <= 155; i++) {
+    const t = i / 60
+    animate(t, 1 / 60, Math.sin(t * 2) * 2, 0)
+    const hand = chest.worldToLocal(elbow.localToWorld(new T.Vector3(-0.147, -0.232, 0.088)))
+    assert.ok(hand.z > 0.12)
+    if (t >= 0.5 && t <= 1.9) {
+      assert.ok(hand.z > 0.22)
+      assert.ok(hand.z > chest.worldToLocal(elbow.getWorldPosition(new T.Vector3())).z)
+    }
+  }
+})
