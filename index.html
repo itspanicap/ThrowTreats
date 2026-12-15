@@ -128,18 +128,13 @@
       #tools button {
         width: max(40px, 1.04em);
         aspect-ratio: 1;
-        background: #13172f8c;
+        background: linear-gradient(#484c81c9, #171332cd);
+        box-shadow:
+          inset 0 0.045em #ffffff77,
+          0 0.05em #120d2c99;
         border-radius: 0.23em;
         display: grid;
         place-items: center;
-      }
-      #tools svg {
-        width: 62%;
-        height: 62%;
-      }
-      #fullscreen:not([aria-pressed='true']) path + path,
-      #fullscreen[aria-pressed='true'] path:first-child {
-        display: none;
       }
       .stat i,
       #mute i {
@@ -147,12 +142,12 @@
         width: 1.12em;
         height: 1.12em;
         background: var(--icons) no-repeat;
-        background-size: 200% 200%;
+        background-size: 300% 300%;
       }
       #mute i {
         width: 88%;
         height: 88%;
-        background-position: 0 100%;
+        background-position: 50% 100%;
       }
       #mute[aria-pressed='true'] i {
         background-position: 100% 100%;
@@ -175,6 +170,9 @@
       }
       #score {
         color: #ffdf40;
+      }
+      .stat i {
+        background-position: 0 50%;
       }
       #score i {
         background-position: 100% 0;
@@ -203,10 +201,12 @@
         width: 1.55em;
         height: 1.55em;
       }
-      .tile svg {
+      .tile .sprite {
         width: 88%;
         height: 88%;
-        margin-top: -0.09em;
+        margin: -0.11em auto 0;
+        rotate: -8deg;
+        animation: bob 3.1s ease-in-out infinite;
         filter: drop-shadow(0 0.04em #20133577);
       }
       .tile span {
@@ -246,7 +246,7 @@
         border: 0.045em solid #ffffff8a;
         box-shadow: inset 0 -0.09em #150c2a29;
       }
-      #slots svg {
+      #slots .sprite {
         width: 96%;
         height: 96%;
         transform: rotate(-8deg);
@@ -300,7 +300,7 @@
         gap: 0.3em;
         margin-bottom: 0.42em;
       }
-      header svg {
+      header .sprite {
         width: 1.5em;
         height: 1.5em;
       }
@@ -342,17 +342,17 @@
         gap: 0.1em;
         padding: 0.24em 0;
       }
-      .album svg {
+      .album .sprite {
         width: 2.64em;
         height: 2.64em;
       }
-      .album svg.locked {
+      .album .sprite.locked {
         opacity: 0.76;
       }
       .album article {
         background: radial-gradient(ellipse at 50% 28%, var(--glow), transparent 68%), #050415c9;
       }
-      .album svg:not(.locked) {
+      .album .sprite:not(.locked) {
         transform: rotate(-8deg);
         filter: drop-shadow(0 0.06em 0.09em #ffdf5188);
       }
@@ -435,8 +435,211 @@
           transform: scale(1);
         }
       }
+      .sprite {
+        display: block;
+        background: var(--icons) no-repeat;
+        background-size: 300% 300%;
+        flex: none;
+      }
+      .cup {
+        background-position: 50% 0;
+      }
+      .star {
+        background-position: 100% 0;
+      }
+      .p0 {
+        background-position: 0 50%;
+      }
+      .p1 {
+        background-position: 50% 50%;
+      }
+      .p2 {
+        background-position: 100% 50%;
+      }
+      .p3 {
+        background-position: 0 100%;
+      }
+      #fullscreen::before {
+        content: '⛶';
+        font: bold 0.78em/1 system-ui;
+      }
+      #fullscreen[aria-pressed='true']::before {
+        content: '↙';
+      }
+      .tile::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(115deg, transparent 42%, #ffffffa8 49%, transparent 55%) 100% 0 / 350%
+          100%;
+        animation: shine 5s ease-in-out infinite;
+        pointer-events: none;
+      }
+      .tile::after {
+        content: '';
+        position: absolute;
+        right: -0.14em;
+        top: -0.15em;
+        width: 0.42em;
+        aspect-ratio: 1;
+        background: white;
+        clip-path: polygon(50% 0, 63% 36%, 100% 50%, 63% 64%, 50% 100%, 37% 64%, 0 50%, 37% 36%);
+        animation: twinkle 3.8s infinite;
+      }
+      #goals::before,
+      #goals::after,
+      #goals .sprite {
+        animation-delay: -2s;
+      }
+      @keyframes shine {
+        0%,
+        75% {
+          background-position: 100% 0;
+        }
+        100% {
+          background-position: 0 0;
+        }
+      }
+      @keyframes twinkle {
+        0%,
+        60%,
+        100% {
+          transform: scale(0);
+        }
+        80% {
+          transform: rotate(90deg) scale(1.2);
+        }
+      }
+      @keyframes bob {
+        0%,
+        100% {
+          translate: 0 0;
+        }
+        50% {
+          translate: 0 -0.075em;
+          rotate: 5deg;
+        }
+      }
+      @keyframes slide {
+        from {
+          transform: translateY(0.55em) scale(0.8);
+          opacity: 0;
+        }
+        70% {
+          transform: translateY(-0.06em) scale(1.03);
+        }
+      }
+      @keyframes fill {
+        from {
+          transform: scaleX(0);
+        }
+      }
+      @keyframes catch {
+        from {
+          translate: 0 -65%;
+          scale: 0.3;
+          rotate: -38deg;
+        }
+        60% {
+          translate: 0 3%;
+          scale: 1.18;
+        }
+      }
+      #slots .sprite {
+        animation: catch 0.36s ease-out;
+      }
+      #slots div:not(:empty) {
+        background: radial-gradient(ellipse at top, #827aff, #321b74);
+        box-shadow:
+          inset 0 0.05em #fff7,
+          0 0.05em 0.18em #12082e80;
+      }
+      #slots div:empty {
+        background: linear-gradient(#33205588, #0e102d99);
+      }
+      section {
+        --accent: #2ddcff;
+        background:
+          repeating-linear-gradient(-45deg, #ffffff08 0 0.32em, transparent 0.32em 0.64em),
+          radial-gradient(ellipse at top left, #394c99, transparent 74%), linear-gradient(#201356, #130f2e);
+        box-shadow:
+          inset 0 0 0 0.055em var(--accent),
+          inset 0 0.13em #ffffff50,
+          0 0.12em #0a081cb3,
+          0 0.35em 0.85em #0b082d77;
+      }
+      section:has(.goals) {
+        --accent: #ffbd37;
+        background:
+          radial-gradient(ellipse at top left, #913b78, transparent 72%), linear-gradient(#451761, #160f39);
+      }
+      section:has(.goals) #progress {
+        color: #ffe169;
+      }
+      header .sprite {
+        animation: bob 3s ease-in-out infinite;
+      }
+      article {
+        animation: slide 0.32s backwards;
+        box-shadow:
+          inset 0 0 0 0.04em #ffffff21,
+          inset 0 -0.1em #05042355;
+      }
+      article:nth-child(2) {
+        animation-delay: 55ms;
+      }
+      article:nth-child(3) {
+        animation-delay: 110ms;
+      }
+      article:nth-child(4) {
+        animation-delay: 165ms;
+      }
+      .album article {
+        background:
+          radial-gradient(circle at 50% 28%, var(--glow), transparent 67%),
+          linear-gradient(160deg, #3d3565, #0f0929 80%);
+        box-shadow:
+          inset 0 0 0 0.045em var(--glow),
+          inset 0 -0.1em #02001755;
+      }
+      .album article:nth-child(even) .sprite {
+        rotate: 6deg;
+      }
+      .album article:nth-child(odd) .sprite {
+        rotate: -6deg;
+      }
+      .album article .sprite {
+        transition: scale 0.22s;
+      }
+      .album article:hover .sprite {
+        scale: 1.12;
+      }
+      .goals article {
+        background: linear-gradient(100deg, #171038, #2c1e57);
+      }
+      .goals .sprite {
+        width: 0.96em;
+        height: 0.96em;
+      }
+      .goals i {
+        background:
+          repeating-linear-gradient(-60deg, #fff1 0 0.18em, transparent 0.18em 0.4em),
+          linear-gradient(#39ec9377, #019b83aa);
+        transform-origin: left;
+        animation: fill 0.65s 0.24s backwards;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #hud *,
+        #overlay *,
+        .tile::before,
+        .tile::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
     </style>
-    <script type="module" crossorigin src="./assets/index-C0Wqe_uk.js"></script>
+    <script type="module" crossorigin src="./assets/index-Cd8_sYcn.js"></script>
   </head>
   <body>
     <main>
@@ -455,71 +658,10 @@
         ><span style="--letter: 4">i</span>
       </div>
       <div id="stick" aria-hidden="true"><i></i></div>
-      <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-        <defs>
-          <symbol id="book" viewBox="0 0 96 96">
-            <g stroke="#100f27" stroke-width="5" stroke-linejoin="round" transform="rotate(-13 48 48)">
-              <path fill="#2e57bf" d="M17 18Q17 9 27 9H75V84H26Q17 84 17 75Z" />
-              <path fill="#fffbea" d="M74 71H27Q18 76 27 82H74Z" />
-              <path fill="#37bdff" d="M17 75V18Q17 9 27 9H76V69H26Q19 69 17 75Z" />
-              <path fill="#2174f0" stroke="none" d="M26 66H73V29L31 61V12H25Z" />
-              <path fill="#fb3867" stroke-width="3" d="M34 74V91L42 86L50 91V74" />
-              <path
-                fill="#ffe539"
-                stroke-width="3.6"
-                d="M52 20L58 32L70 34L61 43L63 56L51 50L39 56L41 43L32 34L46 32Z"
-              />
-              <path stroke="white" stroke-width="4" stroke-linecap="round" d="M25 20V33M34 16H48" />
-            </g>
-          </symbol>
-          <symbol id="cup" viewBox="0 0 96 96">
-            <g stroke="#1a1020" stroke-linejoin="round" stroke-width="5">
-              <path fill="none" stroke-width="12" d="M26 24H9Q9 49 35 49M70 24H87Q87 49 61 49" />
-              <path
-                fill="none"
-                stroke="#ffbe1e"
-                stroke-width="5"
-                d="M26 24H9Q9 49 35 49M70 24H87Q87 49 61 49"
-              />
-              <path fill="#ffb413" d="M42 58L39 73H57L54 58Z" />
-              <path fill="#ffe535" d="M22 14H74Q72 61 48 62Q24 61 22 14Z" />
-              <path fill="#ff9c09" stroke="none" d="M31 46Q57 50 70 19Q65 59 48 59Q37 58 31 46" />
-              <rect fill="#fff17e" x="18" y="10" width="60" height="10" rx="5" />
-              <path fill="#af5428" d="M30 70H66L70 84H26Z" />
-              <path fill="#ffed75" stroke="none" d="M40 73H56V81H40Z" />
-              <path
-                fill="#ff663a"
-                stroke-width="3"
-                d="M48 25L52 33L61 34L54 41L56 50L48 46L40 50L42 41L35 34L44 33Z"
-              />
-            </g>
-          </symbol>
-          <symbol id="parcel" viewBox="0 0 96 96">
-            <g stroke="#170e26" stroke-width="4.5" stroke-linejoin="round">
-              <path
-                fill="var(--ribbon)"
-                fill-rule="evenodd"
-                d="M48 28C14 -24 0 37 48 34C96 37 82 -24 48 28ZM38 26Q16 23 27 16ZM58 26Q80 23 69 16Z"
-              />
-              <rect x="14" y="39" width="68" height="48" fill="var(--paper)" rx="7" />
-              <path d="M17 58H79V50H17ZM17 76Q44 85 79 65V82H17Z" fill="#4c043940" stroke="none" />
-              <path fill="var(--ribbon)" d="M40 43H56V87H40Z" />
-              <rect x="9" y="30" width="78" height="21" rx="6" fill="var(--paper)" />
-              <path fill="var(--ribbon)" d="M38 30H58V51H38Z" />
-              <path d="M17 37H29M21 63V70" stroke="white" stroke-linecap="round" opacity=".82" />
-            </g>
-          </symbol>
-        </defs>
-      </svg>
       <div id="hud">
         <div id="tools">
           <button id="mute" aria-label="Выключить звук" aria-pressed="false"><i></i></button>
-          <button id="fullscreen" hidden aria-label="На весь экран">
-            <svg viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="4" stroke-linecap="round">
-              <path d="M5 12V5H12M20 5H27V12M27 20V27H20M12 27H5V20" />
-              <path d="M5 12H12V5M20 5V12H27M27 20H20V27M12 27V20H5" />
-            </svg>
-          </button>
+          <button id="fullscreen" hidden aria-label="На весь экран"></button>
         </div>
         <div id="stats" class="outline">
           <div class="stat" title="Подарки в руках">
@@ -530,17 +672,17 @@
           </div>
         </div>
         <button id="album" class="tile glossy">
-          <svg><use href="#book" /></svg><span class="outline">Альбом</span>
+          <i class="sprite book"></i><span class="outline">Альбом</span>
         </button>
         <button id="goals" class="tile glossy">
-          <svg><use href="#cup" /></svg><span class="outline">Цели</span>
+          <i class="sprite cup"></i><span class="outline">Цели</span>
         </button>
         <div id="slots" aria-hidden="true"></div>
       </div>
       <div id="overlay" hidden>
         <section role="dialog" aria-modal="true" aria-labelledby="heading">
           <header>
-            <svg><use id="panelIcon" /></svg>
+            <i id="panelIcon"></i>
             <h2 id="heading" class="outline"></h2>
             <strong class="outline" id="progress"></strong>
             <button class="glossy" id="close" aria-label="Закрыть"><span class="outline">×</span></button>
