@@ -19,6 +19,16 @@ export function hud(limit) {
   function counter(node, text) {
     if (node.textContent === text) return
     node.textContent = text
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (node === delivered)
+      node.previousElementSibling.animate(
+        [
+          { transform: 'rotate(-15deg)' },
+          { transform: 'rotate(22deg) scale(1.4)', filter: 'brightness(1.7) drop-shadow(0 0 8px gold)' },
+          { transform: 'rotate(0)' },
+        ],
+        { duration: 430 },
+      )
     node.parentElement.animate?.(
       [{ transform: 'scale(1)' }, { transform: 'scale(1.14)' }, { transform: 'scale(1)' }],
       { duration: 260 },
@@ -27,14 +37,13 @@ export function hud(limit) {
   const slots = document.getElementById('slots')
   const cells = Array.from({ length: limit }, () => slots.appendChild(document.createElement('div')))
   const types = [
-    ['Вишня', '#ff3054', '#ffe029'],
-    ['Мята', '#08d9bd', '#ffde29'],
-    ['Сирень', '#a551ff', '#ff90e0'],
-    ['Манго', '#ffb615', '#ff365a'],
+    ['Вишня', '#ff3054'],
+    ['Мята', '#08d9bd'],
+    ['Сирень', '#a551ff'],
+    ['Манго', '#ffb615'],
   ]
   function parcel(id, locked = false) {
-    const [, paper, ribbon] = types[id]
-    return `<svg class="${locked ? 'locked' : ''}" aria-hidden="true" style="--paper:${paper}; --ribbon:${ribbon}"><use href="#parcel"/></svg>`
+    return `<b class="sprite p${id} ${locked ? 'locked' : ''}" aria-hidden="true"></b>`
   }
 
   const totals = types.map(() => 0)
@@ -58,7 +67,7 @@ export function hud(limit) {
       ['Доставь все виды подарков', found, types.length],
     ]
     const completed = goals.filter(([, value, target]) => value >= target).length
-    document.getElementById('panelIcon').setAttribute('href', album ? '#book' : '#cup')
+    document.getElementById('panelIcon').className = album ? 'sprite book' : 'sprite cup'
     document.getElementById('heading').textContent = button.textContent.trim()
     document.getElementById('progress').textContent = album
       ? found + ' / ' + types.length
@@ -73,8 +82,8 @@ export function hud(limit) {
           .join('')
       : goals
           .map(
-            ([name, value, target]) =>
-              `<article><i style="width:${Math.min(100, (value / target) * 100)}%"></i><span>${name}</span><strong class="outline">${value >= target ? 'Готово' : value + ' / ' + target}</strong></article>`,
+            ([name, value, target], index) =>
+              `<article><i style="width:${Math.min(100, (value / target) * 100)}%"></i><b class="sprite ${['star', 'p0', 'book'][index]}"></b><span>${name}</span><strong class="outline">${value >= target ? 'Готово' : value + ' / ' + target}</strong></article>`,
           )
           .join('')
     overlay.querySelector('footer').textContent = album
