@@ -1,3 +1,4 @@
+import { crates } from './crates.js'
 import * as T from 'three'
 import { batchDisks, clock, vec, disk, cos, sin, smooth } from './mesh.js'
 import { ground, pond, swimmer } from './ground.js'
@@ -36,15 +37,18 @@ scene.add(
   new T.DirectionalLight(0xeac5ff, 0.59),
   ground(),
 )
-const grow = decorate(scene)
+const fadeTrees = decorate(scene)
 const hero = createHero()
 scene.add(hero.body)
 const shadow = disk(scene, 0, 0.011, 0, 0.69, 0.482, 0.55)
 const gifts = packages(scene),
   stack = [],
   fx = effects(scene),
-  animatePad = pad(scene),
+  depot = pad(scene),
   input = controls(canvas)
+const obstacles = trees.map(([x, z, s]) => [x, z, 0.52 * s + 0.24])
+obstacles.push([delivery.x, delivery.z - 0.14, 0.92])
+const physics = crates(scene)
 const updateDisks = batchDisks(scene, shadow)
 const { damp, clamp } = T.MathUtils
 let distance,
@@ -78,38 +82,41 @@ function frame(dt) {
   t += dt
   clock.value = t
   const [dx, dz] = input(),
-    wet = pond(x, z),
-    swim = swimmer(x, z)
+    depth = swimmer(x, z)
   if (dx || dz) sdk.playing()
-  const maxSpeed = 4.56 - swim * 1.93
+  const maxSpeed = 4.56 - depth * 1.93
   vx = damp(vx, maxSpeed * dx, 16, dt)
   vz = damp(vz, maxSpeed * dz, 16, dt)
+  const beforeX = x,
+    beforeZ = z
   x = clamp(x + vx * dt, -11, 11)
   z = clamp(z + vz * dt, -10, 10)
-  for (const [tx, tz, s] of trees) {
+  for (const [tx, tz, radius] of obstacles) {
     const d = Math.hypot(tx - x, tz - z)
-    if (d < 0.52 * s + 0.24) {
-      const k = (0.52 * s + 0.24) / Math.max(0.001, d)
+    if (d < radius) {
+      const k = radius / Math.max(0.001, d)
       x = tx + (x - tx) * k
       z = tz + (z - tz) * k
     }
   }
-  const speed = Math.min(1, Math.hypot(vx, vz) / maxSpeed)
+  const speed =
+    dt > 0
+      ? Math.min(1, Math.hypot(x - beforeX, z - beforeZ) / (dt * maxSpeed))
+      : Math.min(1, Math.hypot(vx, vz) / maxSpeed)
+  const oldYaw = yaw
   if (speed > 0.08) {
     const diff = Math.atan2(vx, vz) - yaw
     yaw += Math.atan2(sin(diff), cos(diff)) * (1 - Math.exp(-dt * 17))
   }
   const padDist = Math.hypot(x - delivery.x, z - delivery.z)
-  const y =
-    0.157 * (1 - smooth(0.23, 0.8, padDist)) +
-    0.178 * (1 - smooth(1, 1.45, padDist)) -
-    0.23 * (1 - smooth(0.77, 1, wet)) -
-    0.76 * swim
+  const wet = pond(x, z),
+    swim = swimmer(x, z)
+  const y = -0.23 * (1 - smooth(0.77, 1, wet)) - 0.76 * swim
   hero.body.position.set(x, y, z)
   hero.body.rotation.y = yaw
   shadow.position.set(x, Math.max(0.012, y + 0.014), z)
   shadow.visible = wet >= 0.98
-  const pose = hero.animate(t, dt, speed, stack.length > 0, swim)
+  const pose = hero.animate(t, dt, speed, stack.length > 0, swim, (yaw - oldYaw) / Math.max(0.001, dt))
   if (speed > 0.25 && Math.floor(pose.step / Math.PI) !== stepIndex) {
     stepIndex = Math.floor(pose.step / Math.PI)
     const side = stepIndex % 2 ? 0.164 : -0.164
@@ -143,17 +150,18 @@ function frame(dt) {
       }
     } else if (b.state === 'sending') {
       m.visible = true
-      const f = Math.min(1, b.timer / 0.45)
-      target.set(delivery.x, 0.45, delivery.z)
+      const f = Math.min(1, b.timer / b.flight)
+      target.copy(b.slot.mesh.position)
       m.position.lerpVectors(b.from, target, f)
       m.position.y += sin(Math.PI * f) * 1.1
-      m.scale.setScalar(0.86 * (1 - f * f))
-      m.rotation.y += dt * 8
+      m.scale.setScalar(0.86 + (b.slot.size - 0.86) * f)
+      m.rotation.y = b.initialYaw + (b.slot.mesh.rotation.y - b.initialYaw) * f
       if (f === 1) {
         b.state = 'cooldown'
         b.timer = 0
         m.visible = false
-        fx.burst(delivery.x, 0.43, delivery.z, true)
+        depot.land(b.slot, b.id)
+        fx.burst(target.x, 0.39, target.z, b.last)
         done++
       }
     }
@@ -161,7 +169,10 @@ function frame(dt) {
   stack.forEach((b, i) => {
     const m = b.mesh
     m.visible = true
-    const wave = (0.018 + i * i * 0.009) * sin(t * 4.1 - i * 0.48) + pose.wave * i * 0.017
+    const wave =
+      (0.018 + i * i * 0.009) * sin(t * 4.1 - i * 0.48) +
+      pose.wave * i * 0.017 -
+      pose.turn * (0.073 + i * 0.052)
     const f = smooth(0, 0.255, b.timer)
     target.set(
       x + (0.648 + 0.047 * i) * sin(yaw) + wave * cos(yaw),
@@ -174,15 +185,20 @@ function frame(dt) {
     m.scale.setScalar(0.86)
   })
   if (stack.length && padDist < delivery.r) {
-    for (const b of stack) {
+    for (const [i, b] of stack.entries()) {
+      b.slot = depot.reserve()
+      b.flight = 0.4 + 0.108 * i
+      b.last = i === stack.length - 1
+      b.initialYaw = b.mesh.rotation.y % (Math.PI * 2)
       b.state = 'sending'
       b.timer = 0
       b.from = b.mesh.position.clone()
     }
     stack.length = 0
   }
-  grow(x, z, dt)
-  animatePad(t, stack.length)
+  fadeTrees(x, z, dt)
+  depot.update(t, dt)
+  physics.update(dt, x, z)
   updateDisks()
   fx.update(t, dt, gifts)
   camX = damp(camX, x + 0.114 * vx, 7.4, dt)
@@ -222,6 +238,7 @@ sdk.ready()
 requestAnimationFrame(loop)
 if (import.meta.env.DEV)
   window.debugGame = {
+    physics,
     scene,
     renderer,
     camera,

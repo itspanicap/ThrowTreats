@@ -49,15 +49,65 @@ function santaHat(head) {
     [-0.181, 0.258, 0.465],
   ])
     wool.organic(x, y, z, 0.05, 0.05, 0.05, 0xff2941, 8, 6, 0.02)
-  const hat = wool.mesh(matte)
+  // Blend adjacent sections of the stocking across a chain of flexing joints.
+  // Trim and holly stay on the root. The pompom follows the very last joint.
+  const geometry = wool.geometry()
+  const ids = [],
+    weights = []
+  for (let i = 0; i < geometry.attributes.position.count; i++) {
+    const link = i < 9 * 22 ? [0, 0, 0.46, 1.03, 1.57, 2.08, 2.66, 3.15, 4][Math.floor(i / 22)] : 0
+    const k = Math.floor(link),
+      f = link - k
+    ids.push(k, Math.min(k + 1, 4), 0, 0)
+    weights.push(1 - f, f, 0, 0)
+  }
+  geometry.setAttribute('skinIndex', new T.Uint16BufferAttribute(ids, 4))
+  geometry.setAttribute('skinWeight', new T.Float32BufferAttribute(weights, 4))
+  const hat = new T.SkinnedMesh(geometry, matte)
+  hat.castShadow = hat.receiveShadow = true
+  hat.frustumCulled = false
+  const chain = []
+  for (const [x, y, z] of [
+    [0, 0, 0],
+    [0, 0.332, 0],
+    [0.103, 0.246, -0.042],
+    [0.259, 0.078, 0],
+    [0.169, -0.177, 0.046],
+  ]) {
+    const b = new T.Bone()
+    b.name = 'Cap' + chain.length
+    b.position.set(x, y, z)
+    ;(chain.at(-1) ?? hat).add(b)
+    chain.push(b)
+  }
+  hat.bind(new T.Skeleton(chain))
   hat.position.y = 0.281
   hat.rotation.z = -0.073
   head.add(hat)
-  const tail = new T.Group()
-  tail.position.set(0.526, 0.467, 0.006)
-  hat.add(tail)
-  tail.add(new Sculpt().organic(0.024, -0.145, 0.05, 0.146, 0.148, 0.146, snow, 15, 10, 0.093).mesh(matte))
-  return tail
+  chain[4].add(
+    new Sculpt().organic(0.024, -0.145, 0.05, 0.146, 0.148, 0.146, snow, 15, 10, 0.093).mesh(matte),
+  )
+  const pitch = new Float32Array(5),
+    vel = new Float32Array(5)
+  return (dt, t, phase, run, turn, kick) => {
+    for (let i = 1; i <= 4; i++) {
+      const f = i / 4,
+        b = chain[i],
+        delay = phase - 0.58 * i
+      const target = 0.036 * sin(3.7 * t - i * 0.64) + run * (0.062 + 0.123 * sin(delay * 2.0)) + kick * 0.176
+      // Substep the damped spring so the cloth also settles on low frame rates.
+      for (let remaining = dt; remaining > 0; remaining -= 1 / 120) {
+        const h = Math.min(1 / 120, remaining)
+        vel[i] += h * ((target - pitch[i]) * (1120 - 120 * i) - vel[i] * 28)
+        pitch[i] += vel[i] * h
+      }
+      b.rotation.set(
+        -run * (i === 1 ? 0.34 : 0.067) - 0.062 * f * turn + 0.042 * sin(2.7 * t - 0.63 * i),
+        run * 0.115 * sin(delay) + turn * (0.1 + 0.12 * f),
+        pitch[i] + 0.064 * run * sin(delay) - turn * 0.1,
+      )
+    }
+  }
 }
 
 export function createHero() {
@@ -136,43 +186,74 @@ export function createHero() {
   geo.setAttribute('skinWeight', new T.Float32BufferAttribute(weights, 4))
   body.normalizeSkinWeights()
   body.bind(new T.Skeleton(bones))
-  const tail = santaHat(head)
+  const flexHat = santaHat(head)
+  const { damp } = T.MathUtils
   let step = 0,
-    carry = 0
-  function animate(t, dt, speed, loaded, swim) {
-    step += dt * (speed * 10.7 + swim * 2)
-    carry = T.MathUtils.damp(carry, +loaded, 14, dt)
-    const breath = sin(t * 2.85),
+    carry = 0,
+    turn = 0,
+    pace = 0,
+    previousSpeed = 0,
+    kick = 0
+  function animate(t, dt, speed, loaded, swim, yawVelocity) {
+    const acceleration = (speed - previousSpeed) / Math.max(0.001, dt)
+    previousSpeed = speed
+    kick = damp(kick, T.MathUtils.clamp(acceleration * 0.14, -1, 1), 15, dt)
+    pace = damp(pace, speed, 23, dt)
+    turn = damp(turn, T.MathUtils.clamp(yawVelocity * 0.074, -1, 1), 12, dt)
+    carry = damp(carry, +loaded, 17, dt)
+    const run = pace * (1 - swim)
+    step += dt * ((6.5 * Math.sqrt(pace) + 7.25 * pace) * (1 - swim) + swim * (2 + 6 * pace))
+    const breath = sin(t * 3.05),
       wave = sin(step),
-      bounce = sin(step * 2 - 0.65)
-    hips.position.y = 0.68 + 0.015 * breath + 0.044 * bounce * speed * (1 - swim) + swim * 0.044 * sin(t * 4)
-    hips.rotation.y = 0.118 * wave * speed
+      bounce = -cos(step * 2 - 0.31)
+    const free = 1 - carry
+    // At mid-stance the supporting knee compresses. At toe-off the hips lift.
+    const lift =
+      0.016 * breath * (1 - run) +
+      (0.061 * bounce + 0.012) * run -
+      0.036 * Math.abs(kick) +
+      swim * 0.056 * sin(t * 4)
+    hips.position.set(-0.046 * run * cos(step), 0.68 + lift, 0)
+    hips.rotation.set(
+      0.023 * run * bounce,
+      -0.154 * wave * run * (0.4 + 0.6 * free),
+      0.055 * run * cos(step) - 0.095 * turn,
+    )
     spine.rotation.set(
-      0.025 + 0.088 * speed - 0.11 * carry + 0.31 * swim,
-      -0.24 * wave * speed * (1 - carry),
-      0.038 * wave * speed + 0.023 * breath,
+      0.022 + 0.216 * run - 0.129 * carry + 0.33 * swim + 0.123 * kick + 0.032 * run * bounce,
+      0.36 * sin(step - 0.21) * run * (0.21 + 0.79 * free) + 0.05 * breath * (1 - run),
+      -0.105 * cos(step - 0.3) * run - 0.164 * turn + 0.024 * breath,
     )
     head.rotation.set(
-      -0.082 + 0.026 * sin(t * 2.85 + 0.6) - 0.17 * swim,
-      0.096 * sin(t * 1.33) + 0.094 * wave * speed,
-      0.046 * sin(t * 1.74),
+      -0.076 -
+        0.14 * run -
+        0.17 * swim -
+        0.09 * kick +
+        0.045 * run * sin(2 * step - 0.92) +
+        0.028 * sin(t * 3.05 + 0.6),
+      0.123 * sin(t * 1.48) * (1 - run) - 0.177 * wave * run * free + 0.24 * turn,
+      0.062 * sin(t * 1.91) * (1 - run) + 0.064 * run * cos(step - 0.44) + 0.112 * turn,
     )
-    tail.rotation.z = 0.16 * sin(t * 2.85) + 0.4 * speed * sin(step - 0.7)
-    tail.rotation.x = 0.18 * speed * bounce
+    flexHat(dt, t, step, run, turn, kick)
     for (const { s, arm, elbow, thigh, knee, foot } of sides) {
-      const stride = wave * s * speed,
-        bend = Math.max(0, s * cos(step)) * speed
-      thigh.rotation.x = -0.64 * stride - 0.39 * bend - 0.22 * swim
-      knee.rotation.x = 0.08 + 0.79 * bend + 0.47 * swim
-      foot.rotation.x = -0.072 - 0.24 * bend + 0.19 * stride
+      const stride = wave * s * run
+      const swing = Math.max(0, s * cos(step - 0.08)) * run
+      const bend = Math.max(0, s * cos(step + 0.36)) * run
+      const plant = Math.max(0, -s * cos(step)) * run
+      thigh.rotation.x = -0.82 * stride - 0.65 * swing - 0.168 * plant - 0.22 * swim
+      knee.rotation.x = 0.045 + 1.34 * bend + 0.31 * plant + 0.45 * swim
+      foot.rotation.x = -0.04 - 0.37 * bend + 0.42 * stride - 0.17 * plant
+      const pump = s * sin(step - 0.18) * run
       arm.rotation.set(
-        (0.56 * stride - 0.045) * (1 - carry) - 1.01 * carry - 0.3 * swim,
-        -s * carry * 0.17,
-        s * (0.036 * breath - 0.16 * carry + swim * (0.72 + 0.37 * wave) * (1 - carry)),
+        (0.88 * pump - 0.048 + 0.21 * run + 0.052 * sin(t * 3 + s) * (1 - run)) * free -
+          1.053 * carry -
+          0.32 * swim,
+        -s * (carry * 0.16 + run * free * 0.14),
+        s * (0.038 * breath + 0.094 * run * free - 0.16 * carry + swim * (0.75 + 0.48 * wave) * free),
       )
-      elbow.rotation.x = -0.11 - 0.24 * Math.max(0, -stride) - 0.63 * carry
+      elbow.rotation.x = -0.12 - (0.57 * run + 0.275 * Math.max(0, -pump)) * free - 0.6 * carry
     }
-    return { wave: wave * speed, lift: hips.position.y - 0.68, step }
+    return { wave: wave * pace, lift, step, turn }
   }
   return { body, animate }
 }

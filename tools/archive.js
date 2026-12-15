@@ -19,7 +19,10 @@ const html = readFileSync('docs/index.html', 'utf8')
 const script = /<script type="module" crossorigin src="\.\/(assets\/[^"]+)"><\/script>/
 const [, file] = html.match(script)
 const js = readFileSync('docs/' + file, 'utf8').replaceAll('</script', '<\\/script')
-const license = readFileSync('docs/three-license.txt', 'utf8')
+const license = ['three', 'cannon']
+  .map((name) => readFileSync('docs/' + name + '-license.txt', 'utf8'))
+  .join('\n')
+  .replaceAll('*/', '* /')
 const offline = html.replace(script, () => '<script type="module">/*' + license + '*/\n' + js + '</script>')
 writeFileSync(
   'docs/downloads/offline.zip',

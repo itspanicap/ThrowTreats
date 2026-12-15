@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => ({
       generateBundle() {
         const emit = (fileName, source) => this.emitFile({ type: 'asset', fileName, source })
         emit('three-license.txt', readFileSync('node_modules/three/LICENSE'))
+        emit('cannon-license.txt', readFileSync('node_modules/cannon-es/LICENSE'))
         if (mode === 'playgama') {
           emit(
             'playgama-bridge-config.json',

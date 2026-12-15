@@ -1,6 +1,11 @@
 import * as T from 'three'
-import { Sculpt, TAU, cos, sin, rand } from './mesh.js'
+import { Sculpt, TAU, cos, sin, rand, smooth } from './mesh.js'
+import { pool } from './ground.js'
 import { star } from './gifts.js'
+
+export function particleAlpha(fraction) {
+  return smooth(0, 0.09, fraction) * (1 - smooth(0.36, 1, fraction))
+}
 
 export function effects(scene) {
   const puffs = new Sculpt().organic(0, 0, 0, 1, 0.83, 1, 0xffffff, 7, 5, 0.134)
@@ -12,7 +17,23 @@ export function effects(scene) {
     false,
   )
   const batches = [puffs, glint, ring].map((shape) => {
-    const m = new T.InstancedMesh(shape.geometry(), new T.MeshBasicMaterial({ side: T.DoubleSide }), 128)
+    const geometry = shape.geometry()
+    geometry.setAttribute('fade', new T.InstancedBufferAttribute(new Float32Array(128), 1))
+    const material = new T.MeshBasicMaterial({ side: T.DoubleSide, transparent: true, depthWrite: false })
+    material.forceSinglePass = true
+    material.onBeforeCompile = (shader) => {
+      shader.vertexShader =
+        'attribute float fade;varying float vFade;\n' +
+        shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFade=fade;')
+      shader.fragmentShader =
+        'varying float vFade;\n' +
+        shader.fragmentShader.replace(
+          '#include <opaque_fragment>',
+          'diffuseColor.a*=vFade;\n#include <opaque_fragment>',
+        )
+    }
+    const m = new T.InstancedMesh(geometry, material, 128)
+    m.renderOrder = 3
     m.frustumCulled = false
     scene.add(m)
     return m
@@ -20,7 +41,7 @@ export function effects(scene) {
   const temp = new T.Object3D(),
     color = new T.Color(),
     particles = []
-  function stamp(type, x, y, z, r, c, angle = 0) {
+  function stamp(type, x, y, z, r, c, angle = 0, alpha = 1) {
     const b = batches[type]
     if (b.count >= 128) return
     temp.position.set(x, y, z)
@@ -28,6 +49,7 @@ export function effects(scene) {
     temp.scale.setScalar(r)
     temp.updateMatrix()
     b.setMatrixAt(b.count, temp.matrix)
+    b.geometry.attributes.fade.setX(b.count, alpha)
     b.setColorAt(b.count++, color.set(c))
   }
   function ripple(x, z, large = false) {
@@ -35,15 +57,15 @@ export function effects(scene) {
       type: 2,
       x,
       z,
-      y: large ? 0.22 : 0.028,
+      y: large ? 0.023 : 0.028,
       t: 0,
       life: large ? 0.68 : 0.89,
-      r: large ? 2.65 : 1.08,
-      c: large ? 0x9dffcc : 0xbcffff,
+      r: large ? 1.88 : 1.08,
+      c: large ? 0xffffff : 0xbcffff,
     })
   }
   function burst(x, y, z, big = false) {
-    for (let i = 0; i < (big ? 38 : 9); i++) {
+    for (let i = 0; i < (big ? 21 : 9); i++) {
       const a = rand() * TAU,
         s = (0.68 + rand() * 1.6) * (big ? 2 : 0.81)
       particles.push({
@@ -90,10 +112,21 @@ export function effects(scene) {
         continue
       }
       if (p.type === 2) {
-        if (f < 0.94) stamp(2, p.x, p.y, p.z, p.r * (0.13 + 0.87 * f), p.c)
+        stamp(2, p.x, p.y, p.z, p.r * (1 - 0.86 * (1 - f) ** 2), p.c, 0, particleAlpha(f) * 0.81)
       } else {
         const h = p.y + p.dy * p.t - (p.type === 1 ? 6 : 1) * p.t * p.t
-        if (h > 0) stamp(p.type, p.x + p.dx * p.t, h, p.z + p.dz * p.t, p.r * (1 - f * f), p.c, p.dx * f * 3)
+        const groundFade = p.dy > 0 && h < p.y ? smooth(0, Math.min(p.y, 0.32), h) : 1
+        if (h > 0)
+          stamp(
+            p.type,
+            p.x + p.dx * p.t,
+            h,
+            p.z + p.dz * p.t,
+            p.r * (1 - 0.72 * f * f),
+            p.c,
+            p.dx * f * 3,
+            particleAlpha(f) * groundFade,
+          )
       }
     }
     for (const box of items)
@@ -109,15 +142,28 @@ export function effects(scene) {
               box.z + 0.53 * sin(a),
               r * 0.102,
               0xfff7b2,
+              0,
+              smooth(0, 0.35, r),
             )
         }
       }
     for (let i = 0; i < 18; i++) {
       const f = t * 0.77 + i * 11.2,
         r = 0.09 * Math.max(0, sin(f)) ** 4
-      if (r > 0.005) stamp(1, 6 + 2.6 * sin(i * 37), 0.069, 0.12 + 3.1 * cos(i * 21 + f * 0.07), r, 0xffffff)
+      if (r > 0.005)
+        stamp(
+          1,
+          pool.x + 2.6 * sin(i * 37),
+          0.069,
+          0.12 + 3.1 * cos(i * 21 + f * 0.07),
+          r,
+          0xffffff,
+          0,
+          smooth(0, 0.05, r),
+        )
     }
     for (const b of batches) {
+      b.geometry.attributes.fade.needsUpdate = true
       b.instanceMatrix.needsUpdate = true
       if (b.instanceColor) b.instanceColor.needsUpdate = true
     }

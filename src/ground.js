@@ -1,19 +1,35 @@
 import * as T from 'three'
 import { paint, TAU, sin, cos } from './mesh.js'
 
+export const pool = { x: 6.92, z: -0.12, w: 3.67, h: 4.38 }
+// Tree origin, tree size, lawn radii. Outside these patches the checkerboard continues.
+export const gardens = [
+  [-5.92, -0.87, 1.04, 2.14, 1.86],
+  [-5.08, -7.15, 0.94, 2.35, 1.53],
+  [5.28, -7.49, 1.06, 2.19, 1.84],
+  [-7.85, 6.48, 1.1, 2.47, 1.95],
+  [7.89, 6.7, 0.96, 1.95, 1.68],
+  [-0.43, 9.31, 1.02, 2.14, 1.52],
+  [-11.36, -3.46, 0.87, 1.55, 2.15],
+  [12.35, 0.65, 0.93, 1.57, 1.83],
+]
 export function pond(x, z) {
-  x = (x - 6.12) / 3.67
-  z = (z + 0.12) / 4.38
+  x = (x - pool.x) / pool.w
+  z = (z - pool.z) / pool.h
   return Math.hypot(x, z) + 0.047 * sin(z * 5 + x * 3) + 0.036 * cos(x * 7 - z * 3)
 }
 export function lawn(x, z) {
-  const edge = Math.max(
-    -x - 4.42 + 0.79 * cos(z * 1.24) + 0.32 * sin(z * 2.14),
-    Math.abs(z + 0.16) - 5.44 + 0.46 * sin(x * 1.73) + 0.29 * cos(x * 2.38),
-    x - 7.43,
-  )
-  return edge + 0.09 * sin(z * 4 + x * 4) + 0.037 * cos(x * 9 - z * 5)
+  let edge = -100
+  for (const [cx, cz, , w, h] of gardens) {
+    const u = (x - cx) / w,
+      v = (z - cz) / h
+    edge = Math.max(edge, 1 - u * u - v * v)
+  }
+  return edge + 0.094 * sin(3 * x + 2 * z) + 0.072 * cos(4 * z - 1.5 * x)
 }
+const borders = gardens
+  .map(([x, z, , w, h]) => `vGarden=(p-vec2(${x},${z}))/vec2(${w},${h}); l=max(l,1.-dot(vGarden,vGarden));`)
+  .join('\n')
 export const swimmer = (x, z) => 1 - T.MathUtils.smoothstep(pond(x, z), 0.47, 0.83)
 export function ground() {
   // An opaque surface clips submerged geometry without a second refraction pass.
@@ -41,18 +57,22 @@ export function ground() {
     vec2 q=abs(fract(uv)-.5);
     float seam=1.-smoothstep(.487,.503,max(q.x,q.y));
     float check=mod(tile.x+tile.y,2.);
-    vec3 pavement=mix(vec3(.094,.091,.13),vec3(.147,.142,.196),check);
+    vec3 pavement=mix(vec3(.102,.104,.128),vec3(.154,.157,.19),check);
     pavement*=.93+.07*hash(tile);
     pavement*=.77+.23*seam;
-    float l=max(max(-x-4.42+.79*cos(z*1.24)+.32*sin(z*2.14),abs(z+.16)-5.44+.46*sin(x*1.73)+.29*cos(x*2.38)),x-7.43)
-            +.09*sin(z*4.+x*4.)+.037*cos(x*9.-z*5.);
+    vec2 vGarden;
+    float l=-100.;
+    ${borders}
+    l+=.094*sin(3.*x+2.*z)+.072*cos(4.*z-1.5*x);
+    if(l>-.3){
     float grassNoise=noise(p*2.1)*.34+noise(p*.64)*.46+.06*hash(floor(p*16.))+.07;
     vec3 lawn=mix(vec3(.13,.55,.079),vec3(.418,.786,.081),smoothstep(.17,.89,grassNoise));
     lawn=mix(lawn,vec3(.69,.93,.169),.62*(1.-smoothstep(.02,.12,l)));
     pavement*=.75+.25*smoothstep(-.015,.24,abs(l));
     pavement=mix(pavement,vec3(.043,.226,.096),smoothstep(-.082,-.055,l));
     pavement=mix(pavement,lawn,smoothstep(-.014,.012,l));
-    vec2 v=(p-vec2(6.12,-.12))/vec2(3.67,4.38);
+    }
+    vec2 v=(p-vec2(${pool.x},${pool.z}))/vec2(${pool.w},${pool.h});
     float r=length(v)+.047*sin(v.y*5.+v.x*3.)+.036*cos(v.x*7.-v.y*3.);
     pavement*=.62+.38*smoothstep(1.06,1.18,r);
     pavement=mix(pavement,vec3(.56,.392,.305),1.-smoothstep(1.083,1.09,r));

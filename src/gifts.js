@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { Sculpt, TAU, sin, cos, enamel, disk, paint, tint } from './mesh.js'
+import { Sculpt, TAU, sin, cos, enamel, disk, tint } from './mesh.js'
 
 export const delivery = { x: -0.89, z: -4.18, r: 1.34 }
 export const spawnPoints = [
@@ -85,8 +85,8 @@ function box([paper, ribbon]) {
   b.organic(0, 0.735, 0, 0.111, 0.094, 0.115, ribbon, 10, 6, 0.018)
   return b.geometry()
 }
+const models = styles.map(box)
 export function packages(scene) {
-  const models = styles.map(box)
   return spawnPoints.map(([x, z, id], i) => {
     const mesh = new T.Mesh(models[id], enamel)
     mesh.castShadow = mesh.receiveShadow = true
@@ -112,68 +112,57 @@ export function star(g, x, y, z, r, color, n = 5, inner = 0.54) {
 }
 
 export function pad(scene) {
-  const { x, z } = delivery
-  const slot = new T.Group()
-  slot.position.set(x, 0, z)
-  scene.add(slot)
-  disk(slot, 0, 0.009, 0, 1.84, 1.84, 0.63)
-  disk(slot, 0, 0.019, 0, 2.22, 2.22, 0.23, 0x43ffb2, true)
-  const base = new Sculpt()
-  base.profile(
-    [
-      [0, 1.24],
-      [0.045, 1.29],
-      [0.108, 1.27],
-      [0.142, 1.21],
-      [0.144, 1.13],
-      [0.129, 1.08],
-    ],
-    64,
-    0x165e66,
-  )
-  base.profile(
-    [
-      [0.128, 1.12],
-      [0.16, 1.1],
-      [0.162, 1.05],
-    ],
-    64,
-    0x13ba8e,
-  )
-  const trim = new Sculpt()
-  trim.surface(
-    4,
-    72,
-    (j, a) => {
-      const [r, y] = [
-        [1.25, 0.096],
-        [1.264, 0.138],
-        [1.226, 0.174],
-        [1.119, 0.174],
-      ][j]
-      return [r * cos(a), y, r * sin(a), 0x71ffba]
-    },
-    false,
-  )
+  const { x, z, r } = delivery
   const marks = new Sculpt()
-  for (let i = 0; i < 14; i++) {
-    const strip = Array.from({ length: 7 }, (_, j) => {
-      const a = ((i + j * 0.11) * TAU) / 14
-      return [1.43 * cos(a), 0.034, 1.43 * sin(a), 0.035, 0.027]
-    })
-    marks.sweep(strip, 6, 0xa4ffce, [0, 1, 0])
+  for (let i = 0; i < 32; i++) {
+    const a = (i * TAU) / 32
+    const cx = r * cos(a),
+      cz = r * sin(a)
+    const center = marks.point(cx, 0, cz, 0xffffff)
+    for (let k = 0; k < 12; k++) {
+      const b = (TAU * k) / 12
+      const id = marks.point(cx + 0.066 * cos(b), 0, cz + 0.066 * sin(b), 0xffffff)
+      marks.indices.push(center, k === 11 ? center + 1 : id + 1, id)
+    }
   }
-  const light = paint({ rim: 0.3, fragment: 'outgoingLight+=.59*diffuseColor.rgb;' })
-  const hoop = marks.mesh(light, false)
-  const badge = star(new Sculpt(), 0, 0, 0, 0.842, 0xffdc24).mesh(
-    paint({ gloss: 0.25, fragment: 'outgoingLight+=.24*diffuseColor.rgb;' }),
-  )
-  slot.add(base.mesh(enamel), trim.mesh(light, false), badge, hoop)
-  return (t, loaded) => {
-    hoop.rotation.y = t * 0.23
-    badge.position.y = 0.215 + 0.017 * sin(t * 3)
-    badge.rotation.y = 0.098 * sin(t * 1.88)
-    hoop.scale.setScalar(1 + (loaded ? 0.046 : 0.009) * sin(t * 5))
-    badge.scale.setScalar(1 + (loaded ? 0.062 : 0.013) * cos(t * 5))
+  const hoop = marks.mesh(new T.MeshBasicMaterial({ color: 0xffffff }), false)
+  hoop.position.set(x, 0.016, z)
+  scene.add(hoop)
+  // The three parcels in the circle are stationary receiving slots.
+  const pile = [
+    [-0.43, -0.15, 0.68, 0.21],
+    [0.27, -0.47, 0.86, -0.19],
+    [0.24, 0.14, 0.55, 0.34],
+  ].map(([dx, dz, size, angle], i) => {
+    const m = new T.Mesh(models[[1, 0, 3][i]], enamel)
+    m.position.set(x + dx, 0.005, z + dz)
+    m.rotation.y = angle
+    m.scale.setScalar(size)
+    m.castShadow = m.receiveShadow = true
+    disk(scene, x + dx, 0.01, z + dz, size * 0.84, size * 0.79, 0.42)
+    scene.add(m)
+    return { mesh: m, size, bounce: 1 }
+  })
+  let cursor = 0
+  return {
+    reserve() {
+      return pile[cursor++ % pile.length]
+    },
+    land(slot, id) {
+      slot.mesh.geometry = models[id]
+      slot.bounce = 0
+    },
+    update(t, dt) {
+      hoop.rotation.y = 0.34 * t
+      for (const slot of pile) {
+        slot.bounce = Math.min(1, slot.bounce + dt * 2.83)
+        const squash = 0.2 * sin(slot.bounce * TAU) * (1 - slot.bounce)
+        slot.mesh.scale.set(
+          slot.size * (1 + squash * 0.54),
+          slot.size * (1 - squash),
+          slot.size * (1 + squash * 0.54),
+        )
+      }
+    },
   }
 }
