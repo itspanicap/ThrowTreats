@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#413d54" />
+    <title>Throw Treats</title>
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body,
+      canvas {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+        display: block;
+        background: #413d54;
+      }
+      #stick {
+        position: fixed;
+        pointer-events: none;
+        left: 0;
+        top: 0;
+        width: var(--size);
+        height: var(--size);
+        border-radius: 50%;
+        background: #2014394f;
+        border: 0.032em solid #ffffffe6;
+        box-shadow: 0 0.04em 0.08em #18072f40;
+        transform: translate(-50%, -50%) scale(0.74);
+        opacity: 0;
+        font-size: var(--size);
+        transition:
+          opacity 0.12s,
+          transform 0.16s cubic-bezier(0.15, 1.6, 0.52, 1);
+      }
+      #stick.active {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+      #stick i {
+        position: absolute;
+        width: 46%;
+        height: 46%;
+        left: 27%;
+        top: 27%;
+        border-radius: 50%;
+        background: #fffffff2;
+        box-shadow: 0 0.03em 0.06em #28174244;
+      }
+    </style>
+    <script type="module" crossorigin src="./assets/index-ZzQ8joOD.js"></script>
+  </head>
+  <body>
+    <canvas
+      aria-label="Двигайтесь с помощью WASD, стрелок или перетаскивания. Соберите подарки и отнесите их на звезду."
+    ></canvas>
+    <div id="stick"><i></i></div>
+  </body>
+</html>
