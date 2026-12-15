@@ -13,3 +13,18 @@ for (const mode of ['crazygames', 'playgama']) {
   const archive = zipSync(content, { level: 9, mtime: new Date(2020, 0, 1) })
   writeFileSync('docs/downloads/' + mode + '.zip', archive)
 }
+
+// Keep the standalone copy playable via file:// with no fetch or module requests.
+const html = readFileSync('docs/index.html', 'utf8')
+const script = /<script type="module" crossorigin src="\.\/(assets\/[^"]+)"><\/script>/
+const [, file] = html.match(script)
+const js = readFileSync('docs/' + file, 'utf8').replaceAll('</script', '<\\/script')
+const license = readFileSync('docs/three-license.txt', 'utf8')
+const offline = html.replace(script, () => '<script type="module">/*' + license + '*/\n' + js + '</script>')
+writeFileSync(
+  'docs/downloads/offline.zip',
+  zipSync(
+    { 'ThrowTreats.html': new TextEncoder().encode(offline) },
+    { level: 9, mtime: new Date(2020, 0, 1) },
+  ),
+)

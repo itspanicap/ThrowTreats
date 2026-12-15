@@ -10,7 +10,8 @@
     "test": "node --test tests/*.test.js",
     "pages": "npm run build -- --outDir docs",
     "portals": "npm run crazygames && npm run playgama && node tools/archive.js",
-    "publish-build": "npm run pages && npm run portals"
+    "publish-build": "npm run pages && npm run portals",
+    "deploy": "node tools/deploy.js"
   },
   "dependencies": {
     "@playgama/bridge": "2.5.3",

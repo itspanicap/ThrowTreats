@@ -1,6 +1,6 @@
 # Throw Treats
 
-[Играть в браузере](https://itspanicap.github.io/ThrowTreats/) · [CrazyGames ZIP](https://itspanicap.github.io/ThrowTreats/downloads/crazygames.zip) · [Playgama ZIP](https://itspanicap.github.io/ThrowTreats/downloads/playgama.zip)
+[Играть в браузере](https://itspanicap.github.io/ThrowTreats/) · [Офлайн ZIP](https://itspanicap.github.io/ThrowTreats/downloads/offline.zip) · [CrazyGames ZIP](https://itspanicap.github.io/ThrowTreats/downloads/crazygames.zip) · [Playgama ZIP](https://itspanicap.github.io/ThrowTreats/downloads/playgama.zip)
 
 Шаблон казуальной 3D-игры на Three.js и Vite. Работает в браузерах с WebGL 2. Потяните в любом месте экрана пальцем или мышью. На клавиатуре работают WASD и стрелки. Подойдите к подарку и отнесите его на площадку со звездой. Можно нести до пяти подарков. На глубине герой плывёт.
 
@@ -14,9 +14,9 @@
 | `npm run build` | Самостоятельная веб-версия в dist/ |
 | `npm run crazygames` | Папка dist/crazygames/ с подключением CrazyGames SDK v3 |
 | `npm run playgama` | Папка dist/playgama/ с Playgama Bridge и конфигурацией |
-| `npm run publish-build` | Пересборка docs/ для GitHub Pages и двух ZIP в docs/downloads/ |
+| `npm run publish-build` | Пересборка docs/ для GitHub Pages и трёх ZIP в docs/downloads/ |
 
-После изменений запустите тесты, затем `npm run publish-build`. Закоммитьте исходники и обновлённый каталог docs в main. В настройках Pages выберите main и /docs. Самостоятельная версия не обращается к порталам. В ней нет загрузочной заставки, рекламы, платёжных операций или сохранений.
+После изменений запустите тесты, затем `npm run publish-build`. Закоммитьте исходники и обновлённый каталог docs в main. Отправьте main на GitHub и запустите `npm run deploy`. Команда переносит закоммиченный каталог docs в корень ветки gh-pages. Именно эту ветку публикует GitHub Pages. Самостоятельная версия не обращается к порталам. В ней нет загрузочной заставки, рекламы, платёжных операций или сохранений.
 
 ## Где вносить изменения
 
