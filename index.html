@@ -373,12 +373,12 @@
         height: 1.5em;
       }
       h2 {
-        font-size: 0.86em;
+        font-size: 0.72em;
         text-transform: uppercase;
         margin: 0;
       }
       #progress {
-        font-size: 0.65em;
+        font-size: 0.56em;
         color: #ffdc66;
       }
       #close {
@@ -688,11 +688,51 @@
       article:nth-child(4) {
         animation-delay: 165ms;
       }
-      .album article:nth-child(even) .sprite {
-        rotate: 6deg;
+      #world {
+        position: absolute;
+        inset: 0;
       }
-      .album article:nth-child(odd) .sprite {
-        rotate: -6deg;
+      header .sprite {
+        transform-origin: 50% 80%;
+        animation: sway 2.8s ease-in-out infinite;
+      }
+      @keyframes sway {
+        0%,
+        100% {
+          rotate: -7deg;
+        }
+        50% {
+          rotate: 7deg;
+        }
+      }
+      article .sprite {
+        animation: wiggle 4.4s ease-in-out infinite;
+        animation-delay: 0.36s;
+      }
+      article:nth-child(2) .sprite {
+        animation-delay: 0.72s;
+      }
+      article:nth-child(3) .sprite {
+        animation-delay: 1.08s;
+      }
+      article:nth-child(4) .sprite {
+        animation-delay: 1.44s;
+      }
+      @keyframes wiggle {
+        0%,
+        24%,
+        100% {
+          rotate: 0deg;
+        }
+        7% {
+          rotate: -8deg;
+        }
+        14% {
+          rotate: 6deg;
+        }
+        19% {
+          rotate: -2deg;
+        }
       }
       .album article .sprite {
         transition: scale 0.22s;
@@ -710,23 +750,25 @@
         }
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-C1S0aOYJ.js"></script>
+    <script type="module" crossorigin src="./assets/index-DXzxTgfu.js"></script>
   </head>
   <body>
     <main>
-      <canvas
-        aria-label="Двигайтесь с помощью WASD, стрелок или перетаскивания слева. Соберите подарки и отнесите их в белый круг."
-      ></canvas>
-      <div id="greeting" hidden>
-        <svg viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true">
-          <path
-            d="M5 19 Q6 4 23 6 Q32 -2 47 5 Q60 -3 73 5 Q88 -2 97 6 Q114 4 115 19
+      <div id="world">
+        <canvas
+          aria-label="Двигайтесь с помощью WASD, стрелок или перетаскивания слева. Соберите подарки и отнесите их в белый круг."
+        ></canvas>
+        <div id="greeting" hidden>
+          <svg viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true">
+            <path
+              d="M5 19 Q6 4 23 6 Q32 -2 47 5 Q60 -3 73 5 Q88 -2 97 6 Q114 4 115 19
           Q124 29 115 39 Q114 54 97 52 Q88 60 73 53 Q70 55 69 55 L60 69 L51 55
           Q50 55 47 53 Q32 60 23 52 Q6 54 5 39 Q-4 29 5 19Z"
-          />
-        </svg>
-        <span style="--letter: 1">H</span><span style="--letter: 2">i</span><span style="--letter: 3">i</span
-        ><span style="--letter: 4">i</span>
+            />
+          </svg>
+          <span style="--letter: 1">H</span><span style="--letter: 2">i</span
+          ><span style="--letter: 3">i</span><span style="--letter: 4">i</span>
+        </div>
       </div>
       <div id="stick" aria-hidden="true"><i></i></div>
       <div id="hud">
