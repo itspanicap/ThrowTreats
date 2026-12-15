@@ -12,7 +12,7 @@ import { crates } from '../src/crates.js'
 
 const load = () => createHero(Uint8Array.from(readFileSync('src/body.bin')).buffer)
 
-test('touch stays inside the bezel even on a diagonal and at the edges', () => {
+test('knob center reaches the rim in every direction', () => {
   for (const [width, height, r] of [
     [300, 650, 46],
     [2048, 1536, 88],
@@ -28,12 +28,19 @@ test('touch stays inside the bezel even on a diagonal and at the edges', () => {
       let a = track(300 * x, 300 * z)
       assert.ok(Math.abs(a.x - x) + Math.abs(a.z - z) < 1e-6)
       const travel = Math.hypot(a.knobX, a.knobY) / r
-      assert.ok(travel > 0.6 && travel < 0.647)
+      assert.ok(Math.abs(travel - 1) < 1e-6)
       assert.ok(a.left >= r && a.top >= r && a.left <= width - r && a.top <= height - r)
-      a = track((300 - r * 0.45) * x, (300 - r * 0.45) * z)
-      assert.ok(Math.hypot(a.x, a.z) < 0.36)
+      a = track((300 - r * 1.25) * x, (300 - r * 1.25) * z)
+      assert.ok(Math.hypot(a.x, a.z) < 1e-6)
     }
   }
+})
+
+test('base follows only beyond the extra quarter radius', () => {
+  const track = joystick(200, 200, 40, 500, 500)
+  assert.equal(track(248, 200).left, 200)
+  assert.equal(track(250, 200).knobX, 40)
+  assert.equal(track(260, 200).left, 210)
 })
 
 test('palms, thumbs and fingertips stay rigid relative to their own forearm', () => {
@@ -239,7 +246,7 @@ test('neighbor tracks a full circle at player height without snapping at the rea
   }
 })
 
-test('greeting fades with distance, stays still between waves and never waves from afar', () => {
+test('greeting opens and closes with hysteresis, stays still between waves and never waves from afar', () => {
   const { body, animate } = neighbor(new T.Scene(), Uint8Array.from(readFileSync('src/body.bin')).buffer)
   const elbow = body.getObjectByName('Elbow.R')
   const { x, z } = neighborSite
@@ -247,17 +254,18 @@ test('greeting fades with distance, stays still between waves and never waves fr
     last = 0
   function sample(distance, n) {
     for (let i = 0; i < n; i++) {
-      const opacity = animate(t, 1 / 60, x, z + distance)
-      assert.ok(Math.abs(last - opacity) < 0.15)
-      last = opacity
+      const progress = animate(t, 1 / 60, x, z + distance)
+      assert.ok(Math.abs(last - progress) < 0.15)
+      last = progress
       if ((t > 2.55 && t < 13) || distance > 5) assert.ok(Math.abs(elbow.rotation.z) < 0.001)
       t += 1 / 60
     }
     return last
   }
   assert.ok(sample(2, 720) > 0.99)
-  const mid = sample(3.95, 45)
-  assert.ok(mid > 0.48 && mid < 0.52)
+  assert.equal(sample(3.95, 45), 1)
+  assert.equal(sample(4.4, 15), 0)
+  assert.equal(sample(3.95, 45), 0)
   assert.ok(sample(6, 900) < 0.001)
   assert.ok(sample(2, 45) > 0.99)
   assert.ok(Math.abs(elbow.rotation.z) > 0.7)

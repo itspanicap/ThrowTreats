@@ -36,11 +36,12 @@ export function greeting(anchor, t, visibility) {
   const gap = Math.min(innerWidth, innerHeight) * 0.026 + 14
   // Attenuate at the viewport edges as well as with distance from the player.
   const edge = Math.min(x, innerWidth - x, y - gap, innerHeight + gap - y)
-  const alpha = visibility * smooth(0, 32, edge)
-  label.hidden = Math.abs(anchor.z) > 1 || alpha < 0.001
+  const progress = visibility * smooth(0, 32, edge)
+  label.hidden = Math.abs(anchor.z) > 1 || progress < 0.001
   if (label.hidden) return
   const cx = Math.min(innerWidth - 33, Math.max(33, x))
-  const cy = y - gap + Math.sin(t * 1.9) * 1.8 + 6 * (1 - alpha)
-  label.style.opacity = String(alpha)
-  label.style.transform = `translate3d(${cx}px,${cy}px,0) translate(-50%,-100%) scale(${0.85 + 0.15 * alpha})`
+  const cy = y - gap + Math.sin(t * 1.9) * 1.8 + 6 * (1 - progress)
+  // A short overshoot as the balloon opens from its tip.
+  const scale = 1 + (progress - 1) ** 2 * (2.4 * progress - 1)
+  label.style.transform = `translate3d(${cx}px,${cy}px,0) translate(-50%,-100%) scale(${scale})`
 }

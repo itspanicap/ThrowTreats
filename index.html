@@ -57,7 +57,7 @@
       #stick i {
         position: absolute;
         border-radius: 50%;
-        inset: 34%;
+        inset: 26%;
         background: #ffffffbf;
       }
       #hud {
@@ -151,36 +151,26 @@
         top: 0;
         pointer-events: none;
         transform: translate(-50%, -100%);
-        padding: 0.39em 0.82em 0.43em;
+        padding: 0.22em 0.76em 0.26em;
+        line-height: 1.1;
+        background: white;
+        border-radius: 0.6em;
         font-size: 0.5em;
         color: #29244a;
         filter: drop-shadow(0 0.13em 0.13em #34266430);
-        transform-origin: 50% 100%;
-        will-change: transform, opacity;
-      }
-      #greeting::before {
-        content: '';
-        position: absolute;
-        inset: -0.39em -0.33em -0.29em;
-        z-index: -1;
-        background:
-          radial-gradient(circle at 17% 56%, white 0.69em, transparent 0.72em),
-          radial-gradient(circle at 34% 39%, white 0.84em, transparent 0.87em),
-          radial-gradient(circle at 58% 38%, white 0.94em, transparent 0.97em),
-          radial-gradient(circle at 81% 55%, white 0.78em, transparent 0.81em),
-          radial-gradient(circle at 66% 68%, white 0.71em, transparent 0.74em),
-          radial-gradient(circle at 39% 65%, white 0.83em, transparent 0.86em);
+        transform-origin: 50% calc(100% + 0.4em);
+        will-change: transform;
       }
       #greeting::after {
         content: '';
         position: absolute;
-        left: 45%;
-        top: 116%;
-        width: 0.35em;
-        height: 0.35em;
+        left: 50%;
+        top: calc(100% - 1px);
+        transform: translateX(-50%);
+        width: 0.96em;
+        height: calc(0.4em + 1px);
         background: white;
-        border-radius: 50%;
-        box-shadow: 0.29em 0.34em 0 -0.07em white;
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
       }
     </style>
   </head>

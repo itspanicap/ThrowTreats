@@ -167,7 +167,7 @@ export function neighbor(scene, bytes) {
       arm.rotation.set(-0.11 + 0.1 * lift, 0.5 * lift, s * (-0.396 + 1.392 * lift), 'YXZ')
       elbow.rotation.set(-0.127 + 0.17 * lift, 0, s < 0 ? -(0.91 * fold + 0.37 * swing) : 0, 'ZYX')
     }
-    visibility = damp(visibility, 1 - smooth(3.05, 4.85, distance), 9, dt)
+    visibility = clamp(visibility + (nearby ? dt / 0.26 : -dt / 0.19), 0, 1)
     return visibility
   }
   function project(camera) {

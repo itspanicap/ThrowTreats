@@ -1,25 +1,26 @@
-// All distances, including knob travel, are in CSS pixels.
+// All distances, including knob radius, are in CSS pixels.
 export function joystick(ox, oy, radius, width, height) {
-  const travel = 0.635 * radius
+  const followDistance = 1.25 * radius
   const clamp = (x, size) => Math.max(radius + 2, Math.min(size - radius - 2, x))
   return (px, py) => {
     const dx = px - ox,
       dy = py - oy
     const length = Math.hypot(dx, dy)
-    const norm = 1 / Math.max(length, travel)
+    const norm = 1 / Math.max(length, radius)
     const x = dx * norm,
       y = dy * norm
-    // Re-anchor immediately when the thumb moves beyond the usable radius.
-    // The visual clamp only protects the bezel. It must not move the player.
-    ox = px - x * travel
-    oy = py - y * travel
-    const magnitude = Math.min(1, length / travel)
+    // Keep the base still for a little extra travel past the rim.
+    if (length > followDistance) {
+      ox = px - x * followDistance
+      oy = py - y * followDistance
+    }
+    const magnitude = Math.min(1, length / radius)
     const strength = magnitude < 0.095 ? 0 : (magnitude - 0.095) / (0.905 * magnitude)
     return {
       left: clamp(ox, width),
       top: clamp(oy, height),
-      knobX: x * travel,
-      knobY: y * travel,
+      knobX: x * radius,
+      knobY: y * radius,
       x: x * strength,
       z: y * strength,
     }
