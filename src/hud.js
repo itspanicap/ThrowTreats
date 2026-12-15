@@ -1,6 +1,7 @@
+import { viewport } from './display.js'
 import icons from './hud.webp?inline'
-import latin from '@fontsource/montserrat/files/montserrat-latin-800-normal.woff2?inline'
-import cyrillic from '@fontsource/montserrat/files/montserrat-cyrillic-800-normal.woff2?inline'
+import latin from '@fontsource/montserrat/files/montserrat-latin-900-normal.woff2?inline'
+import cyrillic from '@fontsource/montserrat/files/montserrat-cyrillic-900-normal.woff2?inline'
 import { smooth } from './mesh.js'
 
 export function hud(limit) {
@@ -9,7 +10,7 @@ export function hud(limit) {
     [latin, 'U+0000-024F, U+2000-206F'],
     [cyrillic, 'U+0400-045F, U+0490-0491, U+2116'],
   ]) {
-    const face = new FontFace('Montserrat', 'url(' + font + ')', { weight: '800', unicodeRange })
+    const face = new FontFace('Montserrat', 'url(' + font + ')', { weight: '900', unicodeRange })
     document.fonts.add(face)
     face.load().catch(console.warn)
   }
@@ -23,14 +24,108 @@ export function hud(limit) {
       { duration: 260 },
     )
   }
-  return (count, done) => {
-    counter(held, count + '/' + limit)
-    counter(delivered, String(done))
+  const slots = document.getElementById('slots')
+  const cells = Array.from({ length: limit }, () => slots.appendChild(document.createElement('div')))
+  const types = [
+    ['Вишня', '#ff3054', '#ffe029'],
+    ['Мята', '#08d9bd', '#ffde29'],
+    ['Сирень', '#a551ff', '#ff90e0'],
+    ['Манго', '#ffb615', '#ff365a'],
+  ]
+  function parcel(id, locked = false) {
+    const [, paper, ribbon] = types[id]
+    return `<svg class="${locked ? 'locked' : ''}" aria-hidden="true" style="--paper:${paper}; --ribbon:${ribbon}"><use href="#parcel"/></svg>`
+  }
+
+  const totals = types.map(() => 0)
+  const canvas = document.querySelector('canvas')
+  const overlay = document.getElementById('overlay')
+  const toolbar = document.getElementById('hud')
+  const items = document.getElementById('items')
+  const close = document.getElementById('close')
+  let opener,
+    best = 0
+  function show(button) {
+    opener = button
+    canvas.dispatchEvent(new Event('suspendinput'))
+    canvas.inert = toolbar.inert = true
+    const album = button.id === 'album'
+    const found = totals.filter(Boolean).length
+    const done = totals.reduce((a, b) => a + b, 0)
+    const goals = [
+      ['Доставь 10 подарков', done, 10],
+      ['Собери полную стопку', best, limit],
+      ['Доставь все виды подарков', found, types.length],
+    ]
+    const completed = goals.filter(([, value, target]) => value >= target).length
+    document.getElementById('panelIcon').setAttribute('href', album ? '#book' : '#cup')
+    document.getElementById('heading').textContent = button.textContent.trim()
+    document.getElementById('progress').textContent = album
+      ? found + ' / ' + types.length
+      : completed + ' / ' + goals.length
+    items.className = button.id
+    items.innerHTML = album
+      ? types
+          .map(
+            ([name, paper], id) =>
+              `<article style="--glow:${paper}66">${parcel(id, !totals[id])}<span>${name}</span><strong class="outline">×${totals[id]}</strong></article>`,
+          )
+          .join('')
+      : goals
+          .map(
+            ([name, value, target]) =>
+              `<article><i style="width:${Math.min(100, (value / target) * 100)}%"></i><span>${name}</span><strong class="outline">${value >= target ? 'Готово' : value + ' / ' + target}</strong></article>`,
+          )
+          .join('')
+    overlay.querySelector('footer').textContent = album
+      ? 'Отнеси подарки в белый круг. За каждый получишь звезду!'
+      : 'Цели на эту игру'
+    overlay.hidden = false
+    close.focus()
+  }
+  function hide() {
+    overlay.hidden = true
+    canvas.inert = toolbar.inert = false
+    opener.focus()
+  }
+  for (const id of ['album', 'goals']) {
+    const button = document.getElementById(id)
+    button.onclick = () => show(button)
+  }
+  close.onclick = hide
+  overlay.onclick = (e) => {
+    if (e.target === overlay) hide()
+  }
+  addEventListener('keydown', (e) => {
+    if (!overlay.hidden && e.key === 'Escape') hide()
+  })
+  let previous = 0
+  return {
+    get open() {
+      return !overlay.hidden
+    },
+    record(id) {
+      totals[id]++
+    },
+    update(stack, done) {
+      const count = stack.length
+      if (count !== previous) {
+        // Gifts are appended in pickup order and sent as one batch.
+        for (let i = Math.min(count, previous); i < Math.max(count, previous); i++) {
+          cells[i].innerHTML = i < count ? parcel(stack[i].id) : ''
+        }
+        previous = count
+        best = Math.max(best, count)
+        counter(held, count + '/' + limit)
+      }
+      counter(delivered, String(done))
+    },
   }
 }
 
 export function greeting(anchor, t, visibility) {
   const label = document.getElementById('greeting')
+  const { width: innerWidth, height: innerHeight } = viewport()
   const x = ((anchor.x + 1) * innerWidth) / 2,
     y = ((1 - anchor.y) * innerHeight) / 2
   const gap = Math.min(innerWidth, innerHeight) * 0.026 + 14

@@ -286,3 +286,12 @@ test('the greeting hand stays in front of the chest throughout the wave', () => 
     }
   }
 })
+
+test('touch coordinates follow the rotated landscape field', async () => {
+  const { gamePoint } = await import('../src/display.js')
+  const view = { width: 844, height: 390, rotated: true }
+  const event = { clientX: 100, clientY: 140 }
+  assert.deepEqual(gamePoint(event, view), [140, 290])
+  assert.deepEqual(gamePoint({ clientX: 180, clientY: 560 }, view), [560, 210])
+  assert.deepEqual(gamePoint(event, { ...view, rotated: false }), [100, 140])
+})

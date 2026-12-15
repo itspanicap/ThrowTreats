@@ -30,16 +30,16 @@
         background: #413d54;
       }
       :root {
-        --unit: clamp(32px, calc(3.8vmin + 1.82vmax), 64px);
+        --unit: clamp(32px, calc(6.2vmin + 1.32vmax), 64px);
         --inset: calc(var(--unit) * 0.45);
-        --ink: #1c1933;
+        --ink: #0b091b;
         font:
-          800 var(--unit)/1 Montserrat,
+          900 var(--unit)/1 Montserrat,
           system-ui,
           sans-serif;
       }
       #stick {
-        position: fixed;
+        position: absolute;
         pointer-events: none;
         width: var(--size);
         height: var(--size);
@@ -60,93 +60,343 @@
         inset: 26%;
         background: #ffffffbf;
       }
-      #hud {
-        position: fixed;
-        inset: max(var(--inset), env(safe-area-inset-top)) max(var(--inset), env(safe-area-inset-right)) auto
-          max(var(--inset), env(safe-area-inset-left));
-        display: flex;
-        align-items: center;
-        gap: 0.45em;
+      main {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        --left: max(var(--inset), env(safe-area-inset-left));
+        --right: max(var(--inset), env(safe-area-inset-right));
+        --top: max(var(--inset), env(safe-area-inset-top));
+        --bottom: max(var(--inset), env(safe-area-inset-bottom));
+      }
+      .sideways main {
+        width: 100dvh;
+        height: 100vw;
+        transform-origin: 0 0;
+        transform: translateX(100vw) rotate(90deg);
+        --left: max(var(--inset), env(safe-area-inset-top));
+        --right: max(var(--inset), env(safe-area-inset-bottom));
+        --top: max(var(--inset), env(safe-area-inset-right));
+        --bottom: max(var(--inset), env(safe-area-inset-left));
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #hud,
+      #overlay {
+        position: absolute;
+        inset: 0;
         color: white;
+      }
+      #hud {
         pointer-events: none;
       }
-      .stat,
-      #mute {
+      button {
+        appearance: none;
+        border: none;
+        cursor: pointer;
+        pointer-events: auto;
+        color: white;
+        font: inherit;
+        padding: 0;
+        transition: transform 0.14s;
+      }
+      button:focus-visible {
+        outline: 3px solid white;
+        outline-offset: 3px;
+      }
+      @media (hover: hover) {
+        button:hover {
+          transform: scale(1.07);
+        }
+      }
+      button:active {
+        transform: scale(0.91);
+      }
+      .outline {
+        paint-order: stroke fill;
+        -webkit-text-stroke: 0.18em var(--ink);
+        text-shadow: 0 0.095em var(--ink);
+      }
+      #tools {
+        position: absolute;
+        left: var(--left);
+        top: var(--top);
         display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #25223eeb;
-        border: 0.067em solid var(--ink);
-        box-shadow:
-          inset 0 0.052em #ffffff25,
-          0 0.065em #171328;
-        border-radius: 1em;
-        height: 0.86em;
+        gap: 0.19em;
       }
-      .stat {
-        position: relative;
-        padding: 0 0.29em 0 0.96em;
-        min-width: 1.88em;
-        margin-left: 0.14em;
+      #tools button {
+        width: max(40px, 1.04em);
+        aspect-ratio: 1;
+        background: #13172f8c;
+        border-radius: 0.23em;
+        display: grid;
+        place-items: center;
       }
-      .stat output {
-        color: #fff;
-        font-size: 0.51em;
-        line-height: 1;
-        white-space: nowrap;
-        letter-spacing: 0.015em;
+      #tools svg {
+        width: 62%;
+        height: 62%;
+      }
+      #fullscreen:not([aria-pressed='true']) path + path,
+      #fullscreen[aria-pressed='true'] path:first-child {
+        display: none;
       }
       .stat i,
       #mute i {
-        width: 1.38em;
-        height: 1.38em;
+        display: block;
+        width: 1.12em;
+        height: 1.12em;
         background: var(--icons) no-repeat;
         background-size: 200% 200%;
-        display: block;
-        flex: none;
-        position: absolute;
-        left: -0.4em;
-        top: 50%;
-        transform: translateY(-54%);
-      }
-      #score i {
-        background-position: 100% 0;
-        left: -0.34em;
-        transform: translateY(-55.5%);
-      }
-      #score output {
-        color: #ffdf61;
-      }
-      #mute {
-        margin-left: auto;
-        font: inherit;
-        height: max(42px, 1.13em);
-        width: max(42px, 1.13em);
-        padding: 0;
-        pointer-events: auto;
-        cursor: pointer;
-        transition: transform 0.14s;
-        appearance: none;
       }
       #mute i {
-        position: static;
-        width: 102%;
-        height: 102%;
-        transform: translate(-2%, -3%);
+        width: 88%;
+        height: 88%;
         background-position: 0 100%;
       }
       #mute[aria-pressed='true'] i {
         background-position: 100% 100%;
-        transform: translate(4%, -3%);
       }
-      #mute:active {
-        transform: scale(0.9);
+      #stats {
+        position: absolute;
+        bottom: var(--bottom);
+        left: var(--left);
+        color: #61eaff;
       }
-      #mute:focus-visible {
-        outline: 3px solid #ffec7a;
+      .stat {
+        display: flex;
+        align-items: center;
+        gap: 0.1em;
+        transform-origin: left;
+      }
+      .stat output {
+        font-size: 0.68em;
+        white-space: nowrap;
+      }
+      #score {
+        color: #ffdf40;
+      }
+      #score i {
+        background-position: 100% 0;
+      }
+      .glossy {
+        background:
+          linear-gradient(
+            115deg,
+            transparent 29%,
+            #fff3 29% 42%,
+            transparent 42% 48%,
+            #fff2 48% 55%,
+            transparent 55%
+          ),
+          linear-gradient(var(--light), var(--dark));
+        border: max(2px, 0.065em) solid var(--ink);
+        border-radius: 0.37em;
+        box-shadow:
+          inset 0 0.1em #ffffff75,
+          inset 0 -0.12em #28124131,
+          0 0.06em var(--ink);
+      }
+      .tile {
+        position: absolute;
+        top: 32%;
+        width: 1.55em;
+        height: 1.55em;
+      }
+      .tile svg {
+        width: 88%;
+        height: 88%;
+        margin-top: -0.09em;
+        filter: drop-shadow(0 0.04em #20133577);
+      }
+      .tile span {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: -0.37em;
+        font-size: 0.367em;
+        text-transform: uppercase;
+        -webkit-text-stroke-width: 0.25em;
+      }
+      #album {
+        left: var(--left);
+        --light: #5feeff;
+        --dark: #1870f8;
+      }
+      #goals {
+        right: var(--right);
+        --light: #ffda49;
+        --dark: #ff6415;
+      }
+      #slots {
+        position: absolute;
+        left: 50%;
+        bottom: var(--bottom);
+        transform: translateX(-50%);
+        display: flex;
+        gap: 0.13em;
+      }
+      #slots div {
+        width: 1.18em;
+        height: 1.18em;
+        display: grid;
+        place-items: center;
+        background: #0d122e70;
+        border-radius: 0.25em;
+        border: 0.045em solid #ffffff8a;
+        box-shadow: inset 0 -0.09em #150c2a29;
+      }
+      #slots svg {
+        width: 96%;
+        height: 96%;
+        transform: rotate(-8deg);
+      }
+      #slots div:empty::before {
+        content: '';
+        width: 0.17em;
+        height: 0.17em;
+        border-radius: 50%;
+        background: #fff6;
+      }
+      #slots div:not(:empty) {
+        background: #16112ba8;
+        border-color: #fff;
+        animation: pop 0.23s;
+      }
+      #overlay {
+        background: #13182d55;
+        backdrop-filter: blur(5px);
+        display: grid;
+        place-items: center;
+        padding: var(--top) var(--right) var(--bottom) var(--left);
+        font-size: clamp(21px, min(5.2vw, 9.6vh), 52px);
+      }
+      .sideways #overlay {
+        font-size: clamp(21px, min(5.2vh, 9.6vw), 52px);
+      }
+      section {
+        width: min(16em, 100%);
+        max-height: 100%;
+        min-width: 0;
+        background:
+          repeating-linear-gradient(-45deg, #ffffff0b 0 0.34em, transparent 0.34em 0.68em), #0f1220ef;
+        border: 0.11em solid var(--ink);
+        border-radius: 0.62em;
+        padding: 0.5em;
+        box-shadow: 0 0.12em #0a081cb3;
+        animation: pop 0.22s;
+      }
+      @keyframes pop {
+        0% {
+          transform: scale(0.75);
+        }
+        70% {
+          transform: scale(1.04);
+        }
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 0.3em;
+        margin-bottom: 0.42em;
+      }
+      header svg {
+        width: 1.5em;
+        height: 1.5em;
+      }
+      h2 {
+        font-size: 0.86em;
+        text-transform: uppercase;
+        margin: 0;
+      }
+      #progress {
+        font-size: 0.65em;
+        color: #8aeaff;
+      }
+      #close {
+        margin-left: auto;
+        --light: #ff669a;
+        --dark: #ed114c;
+        width: max(38px, 1.29em);
+        aspect-ratio: 1;
+        line-height: 0.9;
+        rotate: 6deg;
+      }
+      #items {
+        display: grid;
+        gap: 0.22em;
+      }
+      #items.album {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      article {
+        display: flex;
+        align-items: center;
+        background: #0304139e;
+        border-radius: 0.34em;
+        padding: 0.25em 0.4em;
+        gap: 0.3em;
+      }
+      .album article {
+        flex-direction: column;
+        gap: 0.1em;
+        padding: 0.24em 0;
+      }
+      .album svg {
+        width: 2.64em;
+        height: 2.64em;
+      }
+      .album svg.locked {
+        opacity: 0.76;
+      }
+      .album article {
+        background: radial-gradient(ellipse at 50% 28%, var(--glow), transparent 68%), #050415c9;
+      }
+      .album svg:not(.locked) {
+        transform: rotate(-8deg);
+        filter: drop-shadow(0 0.06em 0.09em #ffdf5188);
+      }
+      article span {
+        font-size: 0.46em;
+      }
+      article strong {
+        font-size: 0.56em;
+        color: #ffdc51;
+      }
+      .goals article {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        min-height: 1.36em;
+      }
+      .goals strong {
+        margin-left: auto;
+        color: #87ff68;
+      }
+      .goals i {
+        position: absolute;
+        inset: 0 auto 0 0;
+        z-index: -1;
+        background: linear-gradient(#86fa582e, #0fcf7680);
+        box-shadow: inset -2px 0 #79ff85;
+      }
+      footer {
+        font-size: max(12px, 0.39em);
+        line-height: 1.26;
+        color: #cde5ff;
+        margin-top: 1.12em;
+        text-align: center;
+      }
+      @media (orientation: portrait) {
+        html:not(.sideways) #slots {
+          bottom: calc(var(--bottom) + 2.5em);
+        }
+        html:not(.sideways) #items.album {
+          grid-template-columns: repeat(2, 1fr);
+        }
       }
       #greeting {
-        position: fixed;
+        position: absolute;
         left: 0;
         top: 0;
         pointer-events: none;
@@ -169,37 +419,136 @@
         fill: white;
       }
       #greeting span {
-        animation: type-letter 1ms steps(1) backwards;
-        animation-delay: calc(90ms * var(--letter));
+        display: inline-block;
+        transform-origin: 50% 80%;
+        animation: type-letter 142ms ease-out backwards;
+        animation-delay: calc(12ms + 43ms * var(--letter));
       }
       @keyframes type-letter {
-        from { visibility: hidden; }
-        to { visibility: visible; }
+        from {
+          transform: scale(0);
+        }
+        65% {
+          transform: scale(1.25);
+        }
+        to {
+          transform: scale(1);
+        }
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-D7gC4seZ.js"></script>
+    <script type="module" crossorigin src="./assets/index-C0Wqe_uk.js"></script>
   </head>
   <body>
-    <canvas
-      aria-label="Двигайтесь с помощью WASD, стрелок или перетаскивания. Соберите подарки и отнесите их в белый круг."
-    ></canvas>
-    <div id="greeting" hidden>
-      <svg viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M5 19 Q6 4 23 6 Q32 -2 47 5 Q60 -3 73 5 Q88 -2 97 6 Q114 4 115 19
+    <main>
+      <canvas
+        aria-label="Двигайтесь с помощью WASD, стрелок или перетаскивания слева. Соберите подарки и отнесите их в белый круг."
+      ></canvas>
+      <div id="greeting" hidden>
+        <svg viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            d="M5 19 Q6 4 23 6 Q32 -2 47 5 Q60 -3 73 5 Q88 -2 97 6 Q114 4 115 19
           Q124 29 115 39 Q114 54 97 52 Q88 60 73 53 Q70 55 69 55 L60 69 L51 55
-          Q50 55 47 53 Q32 60 23 52 Q6 54 5 39 Q-4 29 5 19Z" />
+          Q50 55 47 53 Q32 60 23 52 Q6 54 5 39 Q-4 29 5 19Z"
+          />
+        </svg>
+        <span style="--letter: 1">H</span><span style="--letter: 2">i</span><span style="--letter: 3">i</span
+        ><span style="--letter: 4">i</span>
+      </div>
+      <div id="stick" aria-hidden="true"><i></i></div>
+      <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+        <defs>
+          <symbol id="book" viewBox="0 0 96 96">
+            <g stroke="#100f27" stroke-width="5" stroke-linejoin="round" transform="rotate(-13 48 48)">
+              <path fill="#2e57bf" d="M17 18Q17 9 27 9H75V84H26Q17 84 17 75Z" />
+              <path fill="#fffbea" d="M74 71H27Q18 76 27 82H74Z" />
+              <path fill="#37bdff" d="M17 75V18Q17 9 27 9H76V69H26Q19 69 17 75Z" />
+              <path fill="#2174f0" stroke="none" d="M26 66H73V29L31 61V12H25Z" />
+              <path fill="#fb3867" stroke-width="3" d="M34 74V91L42 86L50 91V74" />
+              <path
+                fill="#ffe539"
+                stroke-width="3.6"
+                d="M52 20L58 32L70 34L61 43L63 56L51 50L39 56L41 43L32 34L46 32Z"
+              />
+              <path stroke="white" stroke-width="4" stroke-linecap="round" d="M25 20V33M34 16H48" />
+            </g>
+          </symbol>
+          <symbol id="cup" viewBox="0 0 96 96">
+            <g stroke="#1a1020" stroke-linejoin="round" stroke-width="5">
+              <path fill="none" stroke-width="12" d="M26 24H9Q9 49 35 49M70 24H87Q87 49 61 49" />
+              <path
+                fill="none"
+                stroke="#ffbe1e"
+                stroke-width="5"
+                d="M26 24H9Q9 49 35 49M70 24H87Q87 49 61 49"
+              />
+              <path fill="#ffb413" d="M42 58L39 73H57L54 58Z" />
+              <path fill="#ffe535" d="M22 14H74Q72 61 48 62Q24 61 22 14Z" />
+              <path fill="#ff9c09" stroke="none" d="M31 46Q57 50 70 19Q65 59 48 59Q37 58 31 46" />
+              <rect fill="#fff17e" x="18" y="10" width="60" height="10" rx="5" />
+              <path fill="#af5428" d="M30 70H66L70 84H26Z" />
+              <path fill="#ffed75" stroke="none" d="M40 73H56V81H40Z" />
+              <path
+                fill="#ff663a"
+                stroke-width="3"
+                d="M48 25L52 33L61 34L54 41L56 50L48 46L40 50L42 41L35 34L44 33Z"
+              />
+            </g>
+          </symbol>
+          <symbol id="parcel" viewBox="0 0 96 96">
+            <g stroke="#170e26" stroke-width="4.5" stroke-linejoin="round">
+              <path
+                fill="var(--ribbon)"
+                fill-rule="evenodd"
+                d="M48 28C14 -24 0 37 48 34C96 37 82 -24 48 28ZM38 26Q16 23 27 16ZM58 26Q80 23 69 16Z"
+              />
+              <rect x="14" y="39" width="68" height="48" fill="var(--paper)" rx="7" />
+              <path d="M17 58H79V50H17ZM17 76Q44 85 79 65V82H17Z" fill="#4c043940" stroke="none" />
+              <path fill="var(--ribbon)" d="M40 43H56V87H40Z" />
+              <rect x="9" y="30" width="78" height="21" rx="6" fill="var(--paper)" />
+              <path fill="var(--ribbon)" d="M38 30H58V51H38Z" />
+              <path d="M17 37H29M21 63V70" stroke="white" stroke-linecap="round" opacity=".82" />
+            </g>
+          </symbol>
+        </defs>
       </svg>
-      <span style="--letter: 1">H</span><span style="--letter: 2">i</span><span style="--letter: 3">i</span><span style="--letter: 4">i</span>
-    </div>
-    <div id="stick" aria-hidden="true"><i></i></div>
-    <div id="hud">
-      <div class="stat" title="Подарки в руках">
-        <i></i><output id="held" aria-label="Подарки в руках">0/5</output>
+      <div id="hud">
+        <div id="tools">
+          <button id="mute" aria-label="Выключить звук" aria-pressed="false"><i></i></button>
+          <button id="fullscreen" hidden aria-label="На весь экран">
+            <svg viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="4" stroke-linecap="round">
+              <path d="M5 12V5H12M20 5H27V12M27 20V27H20M12 27H5V20" />
+              <path d="M5 12H12V5M20 5V12H27M27 20H20V27M12 27V20H5" />
+            </svg>
+          </button>
+        </div>
+        <div id="stats" class="outline">
+          <div class="stat" title="Подарки в руках">
+            <i></i><output id="held" aria-label="Подарки в руках">0/5</output>
+          </div>
+          <div class="stat" id="score" title="Доставлено">
+            <i></i><output id="delivered" aria-label="Доставлено">0</output>
+          </div>
+        </div>
+        <button id="album" class="tile glossy">
+          <svg><use href="#book" /></svg><span class="outline">Альбом</span>
+        </button>
+        <button id="goals" class="tile glossy">
+          <svg><use href="#cup" /></svg><span class="outline">Цели</span>
+        </button>
+        <div id="slots" aria-hidden="true"></div>
       </div>
-      <div class="stat" id="score" title="Доставлено">
-        <i></i><output id="delivered" aria-label="Доставлено">0</output>
+      <div id="overlay" hidden>
+        <section role="dialog" aria-modal="true" aria-labelledby="heading">
+          <header>
+            <svg><use id="panelIcon" /></svg>
+            <h2 id="heading" class="outline"></h2>
+            <strong class="outline" id="progress"></strong>
+            <button class="glossy" id="close" aria-label="Закрыть"><span class="outline">×</span></button>
+          </header>
+          <div id="items"></div>
+          <footer></footer>
+        </section>
       </div>
-      <button id="mute" type="button" aria-label="Выключить звук" aria-pressed="false"><i></i></button>
-    </div>
+    </main>
   </body>
 </html>

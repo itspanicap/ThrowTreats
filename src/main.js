@@ -13,7 +13,9 @@ import { pad, packages, delivery } from './gifts.js'
 import { effects } from './effects.js'
 import { controls } from './controls.js'
 import { platform } from './platform.js'
+import { setupDisplay, viewport } from './display.js'
 
+setupDisplay()
 const canvas = document.querySelector('canvas')
 const audio = sound(canvas)
 const sdk = platform(audio.enable)
@@ -48,7 +50,7 @@ const fadeTrees = decorate(scene)
 const bytes = Uint8Array.from(atob(binary.split(',')[1]), (s) => s.charCodeAt(0)).buffer
 const hero = createHero(bytes)
 const capacity = 5
-const showScore = hud(capacity)
+const ui = hud(capacity)
 scene.add(hero.body)
 const shadow = disk(scene, 0, 0.011, 0, 0.69, 0.482, 0.55)
 const gifts = packages(scene),
@@ -62,12 +64,12 @@ obstacles.push([neighborSite.x, neighborSite.z, neighborSite.r], [delivery.x, de
 const physics = crates(scene, audio.impact)
 const updateDisks = batchDisks(scene, shadow)
 const { damp, clamp } = T.MathUtils
-let distance,
+let greetingProgress,
+  distance,
   pixelBudget = 2450000
 function resize() {
   resized = true
-  const w = innerWidth,
-    h = innerHeight
+  const { width: w, height: h } = viewport()
   camera.aspect = w / h
   distance =
     13.3 * Math.max(1, Math.min(1.83, 0.707 / camera.aspect), Math.min(1.54, (1.19 / camera.aspect) ** 0.58))
@@ -200,6 +202,7 @@ function frame(dt) {
         audio.land(b.last)
         fx.burst(target.x, 0.39, target.z, b.last)
         done++
+        ui.record(b.id)
       }
     }
   }
@@ -234,8 +237,8 @@ function frame(dt) {
     audio.send()
     stack.length = 0
   }
-  const greetingProgress = friend.animate(t, dt, x, z, y)
-  showScore(stack.length, done)
+  greetingProgress = friend.animate(t, dt, x, z, y)
+  ui.update(stack, done)
   fadeTrees(x, z, dt)
   depot.update(t, dt)
   physics.update(dt, x, z)
@@ -243,6 +246,9 @@ function frame(dt) {
   fx.update(t, dt, gifts)
   camX = damp(camX, x + 0.114 * vx, 7.4, dt)
   camZ = damp(camZ, z + 0.114 * vz, 7.4, dt)
+  render()
+}
+function render() {
   pivot.set(camX, 0.72, camZ)
   camera.position.set(camX, 0.72 + distance * 0.74, camZ + distance * 0.673)
   camera.lookAt(pivot)
@@ -258,6 +264,12 @@ function loop(now) {
   const dt = Math.max(0, Math.min(0.06, (now - prev) * 0.001))
   prev = now
   if (!document.hidden && !sdk.suspended) {
+    if (ui.open) {
+      // Resizing the drawing buffer clears it, even while the scene is paused.
+      if (resized) render()
+      requestAnimationFrame(loop)
+      return
+    }
     frame(dt)
     // Step down only after sustained slow frames. Don't penalize tab switches.
     if (dt > 0 && t > 2) {
