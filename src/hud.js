@@ -36,12 +36,7 @@ export function hud(limit) {
   }
   const slots = document.getElementById('slots')
   const cells = Array.from({ length: limit }, () => slots.appendChild(document.createElement('div')))
-  const types = [
-    ['Вишня', '#ff3054'],
-    ['Мята', '#08d9bd'],
-    ['Сирень', '#a551ff'],
-    ['Манго', '#ffb615'],
-  ]
+  const types = ['Вишня', 'Мята', 'Сирень', 'Манго']
   function parcel(id, locked = false) {
     return `<b class="sprite p${id} ${locked ? 'locked' : ''}" aria-hidden="true"></b>`
   }
@@ -54,7 +49,9 @@ export function hud(limit) {
   const close = document.getElementById('close')
   let opener,
     best = 0
+  let closing = false
   function show(button) {
+    if (!overlay.hidden) return
     opener = button
     canvas.dispatchEvent(new Event('suspendinput'))
     canvas.inert = toolbar.inert = true
@@ -76,14 +73,14 @@ export function hud(limit) {
     items.innerHTML = album
       ? types
           .map(
-            ([name, paper], id) =>
-              `<article style="--glow:${paper}66">${parcel(id, !totals[id])}<span>${name}</span><strong class="outline">×${totals[id]}</strong></article>`,
+            (name, id) =>
+              `<article>${parcel(id, !totals[id])}<span class="outline">${name}</span><strong class="outline">×${totals[id]}</strong></article>`,
           )
           .join('')
       : goals
           .map(
             ([name, value, target], index) =>
-              `<article><i style="width:${Math.min(100, (value / target) * 100)}%"></i><b class="sprite ${['star', 'p0', 'book'][index]}"></b><span>${name}</span><strong class="outline">${value >= target ? 'Готово' : value + ' / ' + target}</strong></article>`,
+              `<article class="${value >= target ? 'complete' : ''}"><b class="sprite ${['star', 'p0', 'book'][index]}"></b><span>${name}</span><strong class="outline">${value >= target ? 'Готово' : value + ' / ' + target}</strong><div class="track"><i style="width:${Math.min(100, (value / target) * 100)}%"></i></div></article>`,
           )
           .join('')
     overlay.querySelector('footer').textContent = album
@@ -92,8 +89,20 @@ export function hud(limit) {
     overlay.hidden = false
     close.focus()
   }
-  function hide() {
+  async function hide() {
+    if (closing || overlay.hidden) return
+    closing = true
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const panel = overlay.querySelector('section')
+      const exit = panel.animate(
+        [{ transform: getComputedStyle(panel).transform }, { transform: 'translateY(.52em) scale(.78)' }],
+        { duration: 175, easing: 'ease-in' },
+      )
+      overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 175, easing: 'ease-in' })
+      await exit.finished.catch(() => {})
+    }
     overlay.hidden = true
+    closing = false
     canvas.inert = toolbar.inert = false
     opener.focus()
   }

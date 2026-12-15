@@ -113,10 +113,22 @@
       button:active {
         transform: scale(0.91);
       }
-      .outline {
-        paint-order: stroke fill;
-        -webkit-text-stroke: 0.18em var(--ink);
-        text-shadow: 0 0.095em var(--ink);
+      /* Offset shadows give the letters a round contour at sharp corners. */
+      .outline,
+      .stat output,
+      #slots div::before {
+        --edge: #090809;
+        text-shadow:
+          -0.09em 0 var(--edge),
+          0.09em 0 var(--edge),
+          0 -0.09em var(--edge),
+          0 0.12em var(--edge),
+          -0.065em -0.065em var(--edge),
+          0.065em -0.065em var(--edge),
+          -0.065em 0.09em var(--edge),
+          0.065em 0.09em var(--edge),
+          -0.09em 0.045em var(--edge),
+          0.09em 0.045em var(--edge);
       }
       #tools {
         position: absolute;
@@ -216,7 +228,6 @@
         bottom: -0.37em;
         font-size: 0.367em;
         text-transform: uppercase;
-        -webkit-text-stroke-width: 0.25em;
       }
       #album {
         left: var(--left);
@@ -236,35 +247,40 @@
         display: flex;
         gap: 0.13em;
       }
+      #slots {
+        counter-reset: slot;
+      }
       #slots div {
-        width: 1.18em;
-        height: 1.18em;
+        position: relative;
+        counter-increment: slot;
+        width: 1.19em;
+        height: 1.19em;
         display: grid;
         place-items: center;
-        background: #0d122e70;
-        border-radius: 0.25em;
-        border: 0.045em solid #ffffff8a;
-        box-shadow: inset 0 -0.09em #150c2a29;
+        background: rgb(0 0 0 / 42%);
+        border-radius: 0.22em;
+      }
+      #slots div::before {
+        content: counter(slot);
+        position: absolute;
+        top: 0.18em;
+        left: 0.26em;
+        font-size: 0.34em;
+        color: #fffc;
+        z-index: 1;
       }
       #slots .sprite {
-        width: 96%;
-        height: 96%;
-        transform: rotate(-8deg);
-      }
-      #slots div:empty::before {
-        content: '';
-        width: 0.17em;
-        height: 0.17em;
-        border-radius: 50%;
-        background: #fff6;
+        width: 84%;
+        height: 84%;
+        rotate: -7deg;
+        translate: 4% 4%;
       }
       #slots div:not(:empty) {
-        background: #16112ba8;
-        border-color: #fff;
-        animation: pop 0.23s;
+        background: rgb(0 0 0 / 60%);
+        animation: pop 0.25s;
       }
       #overlay {
-        background: #13182d55;
+        background: #0002;
         backdrop-filter: blur(5px);
         display: grid;
         place-items: center;
@@ -278,12 +294,10 @@
         width: min(16em, 100%);
         max-height: 100%;
         min-width: 0;
-        background:
-          repeating-linear-gradient(-45deg, #ffffff0b 0 0.34em, transparent 0.34em 0.68em), #0f1220ef;
-        border: 0.11em solid var(--ink);
-        border-radius: 0.62em;
-        padding: 0.5em;
-        box-shadow: 0 0.12em #0a081cb3;
+        background: rgb(0 0 0 / 73%);
+        border: 0.09em solid #000b;
+        border-radius: 0.55em;
+        padding: 0.48em 0.55em 0.55em;
         animation: pop 0.22s;
       }
       @keyframes pop {
@@ -311,7 +325,7 @@
       }
       #progress {
         font-size: 0.65em;
-        color: #8aeaff;
+        color: #ffdc66;
       }
       #close {
         margin-left: auto;
@@ -332,7 +346,7 @@
       article {
         display: flex;
         align-items: center;
-        background: #0304139e;
+        background: #0006;
         border-radius: 0.34em;
         padding: 0.25em 0.4em;
         gap: 0.3em;
@@ -349,12 +363,8 @@
       .album .sprite.locked {
         opacity: 0.76;
       }
-      .album article {
-        background: radial-gradient(ellipse at 50% 28%, var(--glow), transparent 68%), #050415c9;
-      }
       .album .sprite:not(.locked) {
-        transform: rotate(-8deg);
-        filter: drop-shadow(0 0.06em 0.09em #ffdf5188);
+        transform: scale(1.06);
       }
       article span {
         font-size: 0.46em;
@@ -364,26 +374,46 @@
         color: #ffdc51;
       }
       .goals article {
-        position: relative;
-        overflow: hidden;
-        isolation: isolate;
-        min-height: 1.36em;
+        display: grid;
+        grid-template-columns: 1.05em 1fr auto;
+        gap: 0.12em 0.3em;
+        padding: 0.21em 0.35em;
+      }
+      .goals .sprite {
+        width: 1.05em;
+        height: 1.05em;
+        grid-row: 1/3;
       }
       .goals strong {
-        margin-left: auto;
-        color: #87ff68;
+        color: #ffdc66;
+        font-size: 0.48em;
+        white-space: nowrap;
       }
-      .goals i {
-        position: absolute;
-        inset: 0 auto 0 0;
-        z-index: -1;
-        background: linear-gradient(#86fa582e, #0fcf7680);
-        box-shadow: inset -2px 0 #79ff85;
+      .goals .complete strong {
+        color: #94ee76;
+      }
+      .goals .track {
+        grid-column: 2/4;
+        background: #fff3;
+        border-radius: 0.2em;
+        height: 0.14em;
+        overflow: hidden;
+      }
+      .track i {
+        display: block;
+        background: #ffc948;
+        height: 100%;
+        border-radius: inherit;
+        transform-origin: left;
+        animation: fill 0.5s 0.18s backwards;
+      }
+      .complete .track i {
+        background: #84dc61;
       }
       footer {
         font-size: max(12px, 0.39em);
         line-height: 1.26;
-        color: #cde5ff;
+        color: #fffd;
         margin-top: 1.12em;
         text-align: center;
       }
@@ -549,42 +579,8 @@
       #slots .sprite {
         animation: catch 0.36s ease-out;
       }
-      #slots div:not(:empty) {
-        background: radial-gradient(ellipse at top, #827aff, #321b74);
-        box-shadow:
-          inset 0 0.05em #fff7,
-          0 0.05em 0.18em #12082e80;
-      }
-      #slots div:empty {
-        background: linear-gradient(#33205588, #0e102d99);
-      }
-      section {
-        --accent: #2ddcff;
-        background:
-          repeating-linear-gradient(-45deg, #ffffff08 0 0.32em, transparent 0.32em 0.64em),
-          radial-gradient(ellipse at top left, #394c99, transparent 74%), linear-gradient(#201356, #130f2e);
-        box-shadow:
-          inset 0 0 0 0.055em var(--accent),
-          inset 0 0.13em #ffffff50,
-          0 0.12em #0a081cb3,
-          0 0.35em 0.85em #0b082d77;
-      }
-      section:has(.goals) {
-        --accent: #ffbd37;
-        background:
-          radial-gradient(ellipse at top left, #913b78, transparent 72%), linear-gradient(#451761, #160f39);
-      }
-      section:has(.goals) #progress {
-        color: #ffe169;
-      }
-      header .sprite {
-        animation: bob 3s ease-in-out infinite;
-      }
       article {
-        animation: slide 0.32s backwards;
-        box-shadow:
-          inset 0 0 0 0.04em #ffffff21,
-          inset 0 -0.1em #05042355;
+        animation: slide 0.28s backwards;
       }
       article:nth-child(2) {
         animation-delay: 55ms;
@@ -594,14 +590,6 @@
       }
       article:nth-child(4) {
         animation-delay: 165ms;
-      }
-      .album article {
-        background:
-          radial-gradient(circle at 50% 28%, var(--glow), transparent 67%),
-          linear-gradient(160deg, #3d3565, #0f0929 80%);
-        box-shadow:
-          inset 0 0 0 0.045em var(--glow),
-          inset 0 -0.1em #02001755;
       }
       .album article:nth-child(even) .sprite {
         rotate: 6deg;
@@ -615,20 +603,6 @@
       .album article:hover .sprite {
         scale: 1.12;
       }
-      .goals article {
-        background: linear-gradient(100deg, #171038, #2c1e57);
-      }
-      .goals .sprite {
-        width: 0.96em;
-        height: 0.96em;
-      }
-      .goals i {
-        background:
-          repeating-linear-gradient(-60deg, #fff1 0 0.18em, transparent 0.18em 0.4em),
-          linear-gradient(#39ec9377, #019b83aa);
-        transform-origin: left;
-        animation: fill 0.65s 0.24s backwards;
-      }
       @media (prefers-reduced-motion: reduce) {
         #hud *,
         #overlay *,
@@ -639,7 +613,7 @@
         }
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-Cd8_sYcn.js"></script>
+    <script type="module" crossorigin src="./assets/index-B0PHROvc.js"></script>
   </head>
   <body>
     <main>
@@ -663,7 +637,7 @@
           <button id="mute" aria-label="Выключить звук" aria-pressed="false"><i></i></button>
           <button id="fullscreen" hidden aria-label="На весь экран"></button>
         </div>
-        <div id="stats" class="outline">
+        <div id="stats">
           <div class="stat" title="Подарки в руках">
             <i></i><output id="held" aria-label="Подарки в руках">0/5</output>
           </div>
