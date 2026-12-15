@@ -59,16 +59,19 @@ function timber() {
 }
 
 const spawns = [
-  [-4.12, 0.49, 2.62, 0.15],
-  [-3.13, 0.49, 2.47, 0.15],
-  [-3.64, 1.47, 2.55, -0.05],
-  [-3.04, 0.49, 3.64, -0.23],
-  [0.74, 0.49, -6.52, 0.25],
-  [1.93, 0.49, -6.68, -0.16],
-  [2.35, 0.49, 5.87, 0.34],
+  [-4.12, 0.471, 2.62, 0.15],
+  [-3.13, 0.471, 2.47, 0.15],
+  [-3.64, 1.414, 2.55, -0.05],
+  [-3.04, 0.471, 3.64, -0.23],
+  [0.74, 0.471, -6.52, 0.25],
+  [1.93, 0.471, -6.68, -0.16],
+  [2.35, 0.471, 5.87, 0.34],
 ]
 const step = 1 / 90
-export function crates(scene) {
+export function crates(scene, impact = () => {}) {
+  let strongest = 0,
+    hitX,
+    hitZ
   const world = new World({ gravity: new Vec3(0, -14, 0), allowSleep: true })
   world.solver.iterations = 12
   world.defaultContactMaterial.friction = 0.42
@@ -111,6 +114,15 @@ export function crates(scene) {
       sleepSpeedLimit: 0.09,
       sleepTimeLimit: 0.52,
     })
+    // A single collision can report multiple contacts on both bodies.
+    body.addEventListener('collide', ({ contact }) => {
+      const force = contact.getImpactVelocityAlongNormal()
+      if (force > strongest) {
+        strongest = force
+        hitX = body.position.x
+        hitZ = body.position.z
+      }
+    })
     body.quaternion.setFromEuler(0, yaw, 0)
     body.previousQuaternion.copy(body.quaternion)
     return { mesh, body, shadow }
@@ -134,6 +146,8 @@ export function crates(scene) {
       world.step(step)
       accumulator -= step
     }
+    if (strongest > 1.05) impact(strongest, hitX - x, hitZ - z)
+    strongest = 0
     for (const { mesh, body, shadow } of items) {
       const a = accumulator / step
       mesh.position.lerpVectors(body.previousPosition, body.position, a)

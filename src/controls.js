@@ -1,17 +1,42 @@
+// All distances, including knob travel, are in CSS pixels.
+export function joystick(ox, oy, radius, width, height) {
+  const travel = 0.455 * radius
+  const clamp = (x, size) => Math.max(radius + 2, Math.min(size - radius - 2, x))
+  return (px, py) => {
+    const dx = px - ox,
+      dy = py - oy
+    const length = Math.hypot(dx, dy)
+    const norm = 1 / Math.max(length, travel)
+    const x = dx * norm,
+      y = dy * norm
+    // Re-anchor immediately when the thumb moves beyond the usable radius.
+    // The visual clamp only protects the bezel. It must not move the player.
+    ox = px - x * travel
+    oy = py - y * travel
+    const magnitude = Math.min(1, length / travel)
+    const strength = magnitude < 0.095 ? 0 : (magnitude - 0.095) / (0.905 * magnitude)
+    return {
+      left: clamp(ox, width),
+      top: clamp(oy, height),
+      knobX: x * travel,
+      knobY: y * travel,
+      x: x * strength,
+      z: y * strength,
+    }
+  }
+}
+
 export function controls(canvas) {
   const stick = document.querySelector('#stick'),
     knob = stick.firstElementChild
   const keys = new Set(),
     valid = /^(Key[WASD]|Arrow(Up|Down|Left|Right))$/
   let pointer = null,
-    ox,
-    oy,
-    x = 0,
-    z = 0,
-    radius
+    track,
+    axis
   function release() {
     pointer = null
-    x = z = 0
+    axis = track = null
     stick.classList.remove('active')
   }
   function reset() {
@@ -32,46 +57,36 @@ export function controls(canvas) {
     if (pointer !== null || e.button !== 0) return
     pointer = e.pointerId
     canvas.setPointerCapture(pointer)
-    radius = Math.min(innerWidth, innerHeight) * (e.pointerType === 'mouse' ? 0.086 : 0.13)
-    ox = e.clientX
-    oy = e.clientY
+    const short = Math.min(innerWidth, innerHeight)
+    const radius = Math.min(
+      short * 0.16,
+      e.pointerType === 'mouse' ? Math.min(76, short * 0.086) : Math.min(88, Math.max(46, short * 0.137)),
+    )
+    track = joystick(e.clientX, e.clientY, radius, innerWidth, innerHeight)
     stick.style.setProperty('--size', radius * 2 + 'px')
-    stick.classList.add('active')
     move(e)
+    stick.classList.add('active')
   })
   function move(e) {
     if (pointer !== e.pointerId) return
-    const dx = e.clientX - ox,
-      dz = e.clientY - oy
-    const length = Math.hypot(dx, dz)
-    const f = 1 / Math.max(length, radius * 0.77)
-    x = dx * f
-    z = dz * f
-    if (length > radius * 1.5) {
-      ox = e.clientX - x * radius * 1.5
-      oy = e.clientY - z * radius * 1.5
-    }
-    stick.style.left = ox + 'px'
-    stick.style.top = oy + 'px'
-    knob.style.transform = 'translate(' + x * 69 + '%,' + z * 69 + '%)'
+    axis = track(e.clientX, e.clientY)
+    stick.style.left = axis.left + 'px'
+    stick.style.top = axis.top + 'px'
+    knob.style.transform = 'translate(' + axis.knobX + 'px,' + axis.knobY + 'px)'
   }
   canvas.addEventListener('pointermove', move)
-  for (const type of ['lostpointercapture', 'pointerup', 'pointercancel']) {
+  for (const type of ['lostpointercapture', 'pointerup', 'pointercancel'])
     canvas.addEventListener(type, (e) => {
       if (pointer === e.pointerId) release()
     })
-  }
   const key = (a, b) => +(keys.has('Key' + a) || keys.has('Arrow' + b))
   return () => {
-    const X = key('D', 'Right') - key('A', 'Left'),
-      Z = key('S', 'Down') - key('W', 'Up')
-    if (X || Z) {
-      const l = Math.hypot(X, Z)
-      return [X / l, Z / l]
+    const x = key('D', 'Right') - key('A', 'Left'),
+      z = key('S', 'Down') - key('W', 'Up')
+    if (x || z) {
+      const len = Math.hypot(x, z)
+      return [x / len, z / len]
     }
-    const length = Math.hypot(x, z)
-    if (length < 0.092) return [0, 0]
-    const f = (length - 0.092) / (0.908 * length)
-    return [x * f, z * f]
+    return axis ? [axis.x, axis.z] : [0, 0]
   }
 }

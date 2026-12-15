@@ -1,7 +1,10 @@
+import binary from './body.bin?url&inline'
+import { sound } from './sound.js'
+import { sunTracker } from './shadows.js'
 import { crates } from './crates.js'
 import * as T from 'three'
 import { batchDisks, clock, vec, disk, cos, sin, smooth } from './mesh.js'
-import { ground, pond, swimmer } from './ground.js'
+import { ground, pond, swimmer, lawn } from './ground.js'
 import { createHero } from './hero.js'
 import { decorate, trees } from './scenery.js'
 import { pad, packages, delivery } from './gifts.js'
@@ -9,8 +12,9 @@ import { effects } from './effects.js'
 import { controls } from './controls.js'
 import { platform } from './platform.js'
 
-const sdk = platform()
 const canvas = document.querySelector('canvas')
+const audio = sound(canvas)
+const sdk = platform(audio.enable)
 const renderer = new T.WebGLRenderer({
   canvas,
   alpha: false,
@@ -26,7 +30,8 @@ const sun = new T.DirectionalLight(0xffedbd, 2.46)
 sun.position.set(-6, 10, 4)
 sun.castShadow = true
 sun.shadow.mapSize.set(1024, 1024)
-Object.assign(sun.shadow.camera, { left: -11, right: 11, bottom: -11, top: 11, near: 0.1, far: 36 })
+const trackSun = sunTracker(sun, camera)
+let resized = true
 sun.shadow.normalBias = 0.021
 sun.shadow.bias = -0.00022
 sun.shadow.radius = 2.16
@@ -38,7 +43,7 @@ scene.add(
   ground(),
 )
 const fadeTrees = decorate(scene)
-const hero = createHero()
+const hero = createHero(Uint8Array.from(atob(binary.split(',')[1]), (s) => s.charCodeAt(0)).buffer)
 scene.add(hero.body)
 const shadow = disk(scene, 0, 0.011, 0, 0.69, 0.482, 0.55)
 const gifts = packages(scene),
@@ -48,12 +53,13 @@ const gifts = packages(scene),
   input = controls(canvas)
 const obstacles = trees.map(([x, z, s]) => [x, z, 0.52 * s + 0.24])
 obstacles.push([delivery.x, delivery.z - 0.14, 0.92])
-const physics = crates(scene)
+const physics = crates(scene, audio.impact)
 const updateDisks = batchDisks(scene, shadow)
 const { damp, clamp } = T.MathUtils
 let distance,
   pixelBudget = 2450000
 function resize() {
+  resized = true
   const w = innerWidth,
     h = innerHeight
   camera.aspect = w / h
@@ -76,8 +82,7 @@ let x = 0,
   rippleTimer = 0,
   done = 0
 const target = vec(),
-  pivot = vec(),
-  start = vec()
+  pivot = vec()
 function frame(dt) {
   t += dt
   clock.value = t
@@ -116,10 +121,20 @@ function frame(dt) {
   hero.body.rotation.y = yaw
   shadow.position.set(x, Math.max(0.012, y + 0.014), z)
   shadow.visible = wet >= 0.98
-  const pose = hero.animate(t, dt, speed, stack.length > 0, swim, (yaw - oldYaw) / Math.max(0.001, dt))
+  const pose = hero.animate(
+    t,
+    dt,
+    speed,
+    stack.length > 0,
+    swim,
+    (yaw - oldYaw) / Math.max(0.001, dt),
+    dt ? (x - beforeX) / dt : vx,
+    dt ? (z - beforeZ) / dt : vz,
+  )
   if (speed > 0.25 && Math.floor(pose.step / Math.PI) !== stepIndex) {
     stepIndex = Math.floor(pose.step / Math.PI)
     const side = stepIndex % 2 ? 0.164 : -0.164
+    audio.foot(wet < 1 ? 'splash' : lawn(x, z) > 0 ? 'grass' : 'step', speed, side)
     fx.footstep(x + side * cos(yaw) - 0.18 * sin(yaw), z - side * sin(yaw) - 0.18 * cos(yaw), wet < 1)
   }
   rippleTimer -= dt
@@ -144,6 +159,7 @@ function frame(dt) {
         b.state = 'held'
         b.timer = 0
         stack.push(b)
+        audio.pickup(stack.length)
         b.from = m.position.clone()
         b.shadow.visible = b.aura.visible = false
         fx.burst(b.x, 0.71, b.z)
@@ -161,6 +177,7 @@ function frame(dt) {
         b.timer = 0
         m.visible = false
         depot.land(b.slot, b.id)
+        audio.land(b.last)
         fx.burst(target.x, 0.39, target.z, b.last)
         done++
       }
@@ -194,6 +211,7 @@ function frame(dt) {
       b.timer = 0
       b.from = b.mesh.position.clone()
     }
+    audio.send()
     stack.length = 0
   }
   fadeTrees(x, z, dt)
@@ -206,8 +224,8 @@ function frame(dt) {
   pivot.set(camX, 0.72, camZ)
   camera.position.set(camX, 0.72 + distance * 0.74, camZ + distance * 0.673)
   camera.lookAt(pivot)
-  sun.target.position.set(Math.round(camX * 32) / 32, 0, Math.round(camZ * 32) / 32)
-  sun.position.copy(sun.target.position).add(start.set(-7, 11, 4))
+  trackSun(resized)
+  resized = false
   renderer.render(scene, camera)
 }
 let prev = performance.now(),

@@ -244,7 +244,6 @@ export function decorate(scene) {
         (1 - smooth(2.57 * s, 4.1 * s, dz))
       m.material.opacity += (1 - 0.84 * overlap - m.material.opacity) * (1 - Math.exp(-14 * dt))
       nearest.visible = m.material.opacity < 0.998
-      m.castShadow = Math.abs(dx) < 9.8 && Math.abs(dz) < 9.5
     }
   }
 }
