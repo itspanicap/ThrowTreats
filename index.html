@@ -146,10 +146,7 @@
       #tools button {
         width: max(40px, 1.04em);
         aspect-ratio: 1;
-        background: linear-gradient(#484c81c9, #171332cd);
-        box-shadow:
-          inset 0 0.045em #ffffff77,
-          0 0.05em #120d2c99;
+        background: rgb(0 0 0 / 48%);
         border-radius: 0.23em;
         display: grid;
         place-items: center;
@@ -222,7 +219,7 @@
       .tile .sprite {
         width: 88%;
         height: 88%;
-        margin: -0.11em auto 0;
+        margin: 0 auto;
         rotate: -8deg;
         animation: bob 3.1s ease-in-out infinite;
         filter: drop-shadow(0 0.04em #20133577);
@@ -232,6 +229,23 @@
         left: 50%;
         transform: translateX(-50%);
         bottom: -0.37em;
+        text-shadow:
+          0.145em 0.01em var(--edge),
+          0.134em 0.067em var(--edge),
+          0.103em 0.116em var(--edge),
+          0.055em 0.149em var(--edge),
+          0em 0.16em var(--edge),
+          -0.055em 0.149em var(--edge),
+          -0.103em 0.116em var(--edge),
+          -0.134em 0.067em var(--edge),
+          -0.145em 0.01em var(--edge),
+          -0.134em -0.047em var(--edge),
+          -0.103em -0.096em var(--edge),
+          -0.055em -0.129em var(--edge),
+          -0em -0.14em var(--edge),
+          0.055em -0.129em var(--edge),
+          0.103em -0.096em var(--edge),
+          0.134em -0.047em var(--edge);
         font-size: 0.367em;
         text-transform: uppercase;
       }
@@ -280,17 +294,34 @@
         height: 84%;
       }
       /* Compensate for uneven transparent padding in the 192px atlas cells. */
-      #slots .p0 {
-        translate: -3.1% -1%;
+      .book {
+        translate: -2.86% -6.25%;
       }
-      #slots .p1 {
-        translate: 0.5% -1%;
+      .cup {
+        translate: 0.52% -4.95%;
       }
-      #slots .p2 {
-        translate: 3.6% -1%;
+      .star,
+      #score i {
+        translate: 2.34% -4.69%;
       }
-      #slots .p3 {
-        translate: -2.9% 3.1%;
+      #mute i {
+        translate: 1.82% 0.26%;
+      }
+      #mute[aria-pressed='true'] i {
+        translate: 3.65% 0.26%;
+      }
+      .stat i,
+      .p0 {
+        translate: -3.13% -1.04%;
+      }
+      .p1 {
+        translate: 0.52% -1.04%;
+      }
+      .p2 {
+        translate: 3.65% -1.04%;
+      }
+      .p3 {
+        translate: -2.86% 3.13%;
       }
       @keyframes add-slot {
         from {
@@ -537,12 +568,30 @@
       .p3 {
         background-position: 0 100%;
       }
-      #fullscreen::before {
-        content: '⛶';
-        font: bold 0.78em/1 system-ui;
+      #fullscreen span {
+        width: 56%;
+        height: 56%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18%;
       }
-      #fullscreen[aria-pressed='true']::before {
-        content: '↙';
+      #fullscreen i {
+        border: solid white;
+        border-width: max(3px, 0.075em) 0 0 max(3px, 0.075em);
+        border-radius: 15% 0 0;
+        transition: transform 0.18s;
+      }
+      #fullscreen i:nth-child(2) {
+        rotate: 90deg;
+      }
+      #fullscreen i:nth-child(3) {
+        rotate: -90deg;
+      }
+      #fullscreen i:last-child {
+        rotate: 180deg;
+      }
+      #fullscreen[aria-pressed='true'] i {
+        transform: rotate(180deg);
       }
       .tile::before {
         content: '';
@@ -592,10 +641,10 @@
       @keyframes bob {
         0%,
         100% {
-          translate: 0 0;
+          transform: translateY(2%);
         }
         50% {
-          translate: 0 -0.075em;
+          transform: translateY(-2%);
           rotate: 5deg;
         }
       }
@@ -683,7 +732,9 @@
       <div id="hud">
         <div id="tools">
           <button id="mute" aria-label="Выключить звук" aria-pressed="false"><i></i></button>
-          <button id="fullscreen" hidden aria-label="На весь экран"></button>
+          <button id="fullscreen" hidden aria-label="На весь экран">
+            <span aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </button>
         </div>
         <div id="stats">
           <div class="stat" title="Подарки в руках">
