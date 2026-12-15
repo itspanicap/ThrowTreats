@@ -211,11 +211,54 @@ test('neighbor lifts and waves a mitten and turns toward a passing player', () =
     animate(t, 1 / 60, x + dx, z + 1)
     return elbow.localToWorld(new T.Vector3(-0.147, -0.232, 0.088))
   }
-  const raised = pose(0.21, 1)
-  assert.ok(raised.distanceTo(pose(0.56, 1)) > 0.17)
+  pose(0, 1)
+  const raised = pose(0.65, 1)
+  assert.ok(raised.distanceTo(pose(1.04, 1)) > 0.17)
   assert.ok(raised.y - pose(2.85, 1).y > 0.5)
-  for (let i = 0; i < 65; i++) pose(i / 60, -2)
+  for (let i = 0; i < 65; i++) pose(3 + i / 60, -2)
   const left = head.rotation.y
-  for (let i = 0; i < 65; i++) pose(1.1 + i / 60, 2)
+  for (let i = 0; i < 65; i++) pose(4.1 + i / 60, 2)
   assert.ok(left < -0.25 && head.rotation.y > 0.25)
+})
+
+test('neighbor tracks a full circle at player height without snapping at the rear', () => {
+  const { body, animate } = neighbor(new T.Scene(), Uint8Array.from(readFileSync('src/body.bin')).buffer)
+  const head = body.getObjectByName('Head')
+  const { x, z } = neighborSite
+  let prev
+  for (let i = 0; i < 540; i++) {
+    const angle = (2 * Math.PI * Math.max(0, i - 60)) / 480
+    animate(i / 60, 1 / 60, x + 2 * Math.sin(angle), z + 2 * Math.cos(angle))
+    const view = head.getWorldDirection(new T.Vector3())
+    if (i >= 60) {
+      assert.ok(view.y < 0 && view.y > -0.13)
+      assert.ok(view.x * Math.sin(angle) + view.z * Math.cos(angle) > 0.98)
+      assert.ok(prev.angleTo(view) < 0.06)
+    }
+    prev = view
+  }
+})
+
+test('greeting fades with distance, stays still between waves and never waves from afar', () => {
+  const { body, animate } = neighbor(new T.Scene(), Uint8Array.from(readFileSync('src/body.bin')).buffer)
+  const elbow = body.getObjectByName('Elbow.R')
+  const { x, z } = neighborSite
+  let t = 0,
+    last = 0
+  function sample(distance, n) {
+    for (let i = 0; i < n; i++) {
+      const opacity = animate(t, 1 / 60, x, z + distance)
+      assert.ok(Math.abs(last - opacity) < 0.15)
+      last = opacity
+      if ((t > 2.55 && t < 13) || distance > 5) assert.ok(Math.abs(elbow.rotation.z) < 0.001)
+      t += 1 / 60
+    }
+    return last
+  }
+  assert.ok(sample(2, 720) > 0.99)
+  const mid = sample(3.95, 45)
+  assert.ok(mid > 0.48 && mid < 0.52)
+  assert.ok(sample(6, 900) < 0.001)
+  assert.ok(sample(2, 45) > 0.99)
+  assert.ok(Math.abs(elbow.rotation.z) > 0.7)
 })

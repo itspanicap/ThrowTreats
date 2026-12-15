@@ -8,7 +8,7 @@ export default defineConfig(({ mode }) => ({
       generateBundle() {
         const emit = (fileName, source) => this.emitFile({ type: 'asset', fileName, source })
         emit('three-license.txt', readFileSync('node_modules/three/LICENSE'))
-        emit('fredoka-license.txt', readFileSync('node_modules/@fontsource/fredoka/LICENSE'))
+        emit('montserrat-license.txt', readFileSync('node_modules/@fontsource/montserrat/LICENSE'))
         emit('cannon-license.txt', readFileSync('node_modules/cannon-es/LICENSE'))
         if (mode === 'playgama') {
           emit(

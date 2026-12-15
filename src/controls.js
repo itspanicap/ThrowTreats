@@ -39,9 +39,6 @@ export function controls(canvas) {
     pointer = null
     axis = track = null
     stick.classList.remove('active')
-    stick.style.removeProperty('left')
-    stick.style.removeProperty('top')
-    knob.style.transform = ''
     const short = Math.min(innerWidth, innerHeight)
     radius = Math.min(short * 0.13, Math.max(36, Math.min(70, short * 0.108)))
     stick.style.setProperty('--size', radius * 2 + 'px')
@@ -65,11 +62,7 @@ export function controls(canvas) {
     if (pointer !== null || e.button !== 0) return
     pointer = e.pointerId
     canvas.setPointerCapture(pointer)
-    const home = stick.getBoundingClientRect()
-    const x = home.x + home.width / 2,
-      y = home.y + home.height / 2
-    const atHome = Math.hypot(e.clientX - x, e.clientY - y) < radius
-    track = joystick(atHome ? x : e.clientX, atHome ? y : e.clientY, radius, innerWidth, innerHeight)
+    track = joystick(e.clientX, e.clientY, radius, innerWidth, innerHeight)
     move(e)
     stick.classList.add('active')
   })

@@ -234,7 +234,7 @@ function frame(dt) {
     audio.send()
     stack.length = 0
   }
-  friend.animate(t, dt, x, z)
+  const greetingAlpha = friend.animate(t, dt, x, z, y)
   showScore(stack.length, done)
   fadeTrees(x, z, dt)
   depot.update(t, dt)
@@ -249,7 +249,7 @@ function frame(dt) {
   trackSun(resized)
   resized = false
   renderer.render(scene, camera)
-  greeting(friend.project(camera), t)
+  greeting(friend.project(camera), t, greetingAlpha)
 }
 let prev = performance.now(),
   samples = 0,
