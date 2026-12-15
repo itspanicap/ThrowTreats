@@ -34,7 +34,7 @@
         --inset: calc(var(--unit) * 0.45);
         --ink: #1c1933;
         font:
-          700 var(--unit)/1 Fredoka,
+          800 var(--unit)/1 Montserrat,
           system-ui,
           sans-serif;
       }
@@ -43,17 +43,15 @@
         pointer-events: none;
         width: var(--size);
         height: var(--size);
-        left: calc(max(env(safe-area-inset-left), 5vmin) + var(--size) * 0.5);
-        bottom: max(env(safe-area-inset-bottom), 6vmin);
+        transform: translate(-50%, -50%);
         border-radius: 50%;
         background: #21183930;
         border: calc(var(--size) * 0.026) solid #ffffffa1;
-        opacity: 0.8;
+        opacity: 0;
         transition: opacity 0.14s;
       }
       #stick.active {
-        bottom: auto;
-        transform: translate(-50%, -50%);
+        transition-duration: 60ms;
         opacity: 1;
       }
       #stick i {
@@ -87,7 +85,7 @@
       }
       .stat {
         position: relative;
-        padding: 0 0.29em 0 0.84em;
+        padding: 0 0.29em 0 0.96em;
         min-width: 1.88em;
         margin-left: 0.14em;
       }
@@ -100,17 +98,21 @@
       }
       .stat i,
       #mute i {
-        width: 1.24em;
-        height: 1.24em;
+        width: 1.38em;
+        height: 1.38em;
         background: var(--icons) no-repeat;
         background-size: 200% 200%;
         display: block;
         flex: none;
         position: absolute;
-        left: -0.32em;
+        left: -0.4em;
+        top: 50%;
+        transform: translateY(-54%);
       }
       #score i {
         background-position: 100% 0;
+        left: -0.34em;
+        transform: translateY(-55.5%);
       }
       #score output {
         color: #ffdf61;
@@ -128,12 +130,14 @@
       }
       #mute i {
         position: static;
-        width: 94%;
-        height: 94%;
+        width: 102%;
+        height: 102%;
+        transform: translate(-2%, -3%);
         background-position: 0 100%;
       }
       #mute[aria-pressed='true'] i {
         background-position: 100% 100%;
+        transform: translate(4%, -3%);
       }
       #mute:active {
         transform: scale(0.9);
@@ -154,7 +158,8 @@
         border: 0.115em solid var(--ink);
         border-radius: 1.12em;
         box-shadow: 0 0.09em #1c1933;
-        will-change: transform;
+        transform-origin: 50% 100%;
+        will-change: transform, opacity;
       }
       #greeting:after {
         content: '';
@@ -170,7 +175,7 @@
         border-radius: 0 0 0.1em;
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-DDoJWwIJ.js"></script>
+    <script type="module" crossorigin src="./assets/index-TRXCRSPn.js"></script>
   </head>
   <body>
     <canvas
