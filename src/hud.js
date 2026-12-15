@@ -138,6 +138,9 @@ export function hud(limit) {
   })
   let previous = 0
   return {
+    get animateCamera() {
+      return !!blur
+    },
     get zoomOut() {
       if (!blur) return 0
       const progress = blur.effect.getComputedTiming().progress ?? 0

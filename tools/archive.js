@@ -31,3 +31,29 @@ writeFileSync(
     { level: 9, mtime: new Date(2020, 0, 1) },
   ),
 )
+
+// A portable source template, independent of git, installed packages and previous builds.
+const template = { 'ThrowTreats.html': new TextEncoder().encode(offline) }
+for (const name of [
+  'index.html',
+  'package.json',
+  'package-lock.json',
+  'vite.config.js',
+  'README.md',
+  'START.md',
+  '.gitignore',
+  '.prettierrc',
+]) {
+  template[name] = readFileSync(name)
+}
+for (const dir of ['public', 'src', 'tools', 'tests']) {
+  for (const file of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+    if (!file.isFile()) continue
+    const path = (file.parentPath + '/' + file.name).replaceAll('\\', '/')
+    if (!path.includes('__pycache__')) template[path] = readFileSync(path)
+  }
+}
+writeFileSync(
+  'docs/downloads/ThrowTreats-template.zip',
+  zipSync({ ThrowTreats: template }, { level: 9, mtime: new Date(2020, 0, 1) }),
+)
