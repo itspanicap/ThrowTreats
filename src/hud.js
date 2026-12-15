@@ -19,7 +19,7 @@ export function hud(limit) {
   function counter(node, text) {
     if (node.textContent === text) return
     node.textContent = text
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (reducedMotion.matches) return
     if (node === delivered)
       node.previousElementSibling.animate(
         [
@@ -35,7 +35,7 @@ export function hud(limit) {
     )
   }
   const slots = document.getElementById('slots')
-  const cells = Array.from({ length: limit }, () => slots.appendChild(document.createElement('div')))
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   const types = ['Вишня', 'Мята', 'Сирень', 'Манго']
   function parcel(id, locked = false) {
     return `<b class="sprite p${id} ${locked ? 'locked' : ''}" aria-hidden="true"></b>`
@@ -50,6 +50,21 @@ export function hud(limit) {
   let opener,
     best = 0
   let closing = false
+  let blur
+  function transitionBlur(target, duration) {
+    const start = blur?.effect.getComputedTiming().progress ?? 0
+    blur?.cancel()
+    const from = target ? 0 : start
+    blur = overlay.animate(
+      [from, target].map((amount) => ({
+        backdropFilter: 'blur(' + amount * 6 + 'px)',
+        webkitBackdropFilter: 'blur(' + amount * 6 + 'px)',
+      })),
+      { duration, easing: 'ease-out', fill: 'both' },
+    )
+    return from
+  }
+  let closingFrom = 1
   function show(button) {
     if (!overlay.hidden) return
     opener = button
@@ -87,12 +102,14 @@ export function hud(limit) {
       ? 'Отнеси подарки в белый круг. За каждый получишь звезду!'
       : 'Цели на эту игру'
     overlay.hidden = false
+    if (!reducedMotion.matches) transitionBlur(1, 260)
     close.focus()
   }
   async function hide() {
     if (closing || overlay.hidden) return
     closing = true
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!reducedMotion.matches) {
+      closingFrom = transitionBlur(0, 175)
       const panel = overlay.querySelector('section')
       const exit = panel.animate(
         [{ transform: getComputedStyle(panel).transform }, { transform: 'translateY(.52em) scale(.78)' }],
@@ -101,6 +118,8 @@ export function hud(limit) {
       overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 175, easing: 'ease-in' })
       await exit.finished.catch(() => {})
     }
+    blur?.cancel()
+    blur = undefined
     overlay.hidden = true
     closing = false
     canvas.inert = toolbar.inert = false
@@ -119,6 +138,11 @@ export function hud(limit) {
   })
   let previous = 0
   return {
+    get zoomOut() {
+      if (!blur) return 0
+      const progress = blur.effect.getComputedTiming().progress ?? 0
+      return closing ? closingFrom * (1 - progress) : progress
+    },
     get open() {
       return !overlay.hidden
     },
@@ -128,9 +152,29 @@ export function hud(limit) {
     update(stack, done) {
       const count = stack.length
       if (count !== previous) {
-        // Gifts are appended in pickup order and sent as one batch.
-        for (let i = Math.min(count, previous); i < Math.max(count, previous); i++) {
-          cells[i].innerHTML = i < count ? parcel(stack[i].id) : ''
+        // The entire stack leaves together. Keep each gift visible until its exit ends.
+        if (!count) {
+          for (const [i, cell] of Array.from(slots.children).entries()) {
+            if (reducedMotion.matches) cell.remove()
+            else
+              cell.animate(
+                [
+                  { transform: 'scale(1)' },
+                  { transform: 'translateY(-45%) scale(0)', marginInline: '-.595em' },
+                ],
+                {
+                  duration: 180,
+                  delay: i * 35,
+                  easing: 'ease-in',
+                  fill: 'forwards',
+                },
+              ).onfinish = () => cell.remove()
+          }
+        }
+        for (let i = previous; i < count; i++) {
+          const cell = document.createElement('div')
+          cell.innerHTML = parcel(stack[i].id)
+          slots.append(cell)
         }
         previous = count
         best = Math.max(best, count)

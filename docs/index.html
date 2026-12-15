@@ -119,16 +119,22 @@
       #slots div::before {
         --edge: #090809;
         text-shadow:
-          -0.09em 0 var(--edge),
-          0.09em 0 var(--edge),
-          0 -0.09em var(--edge),
-          0 0.12em var(--edge),
-          -0.065em -0.065em var(--edge),
-          0.065em -0.065em var(--edge),
-          -0.065em 0.09em var(--edge),
-          0.065em 0.09em var(--edge),
-          -0.09em 0.045em var(--edge),
-          0.09em 0.045em var(--edge);
+          0.11em 0.01em var(--edge),
+          0.102em 0.056em var(--edge),
+          0.078em 0.095em var(--edge),
+          0.042em 0.121em var(--edge),
+          0em 0.13em var(--edge),
+          -0.042em 0.121em var(--edge),
+          -0.078em 0.095em var(--edge),
+          -0.102em 0.056em var(--edge),
+          -0.11em 0.01em var(--edge),
+          -0.102em -0.036em var(--edge),
+          -0.078em -0.075em var(--edge),
+          -0.042em -0.101em var(--edge),
+          -0em -0.11em var(--edge),
+          0.042em -0.101em var(--edge),
+          0.078em -0.075em var(--edge),
+          0.102em -0.036em var(--edge);
       }
       #tools {
         position: absolute;
@@ -245,9 +251,7 @@
         bottom: var(--bottom);
         transform: translateX(-50%);
         display: flex;
-        gap: 0.13em;
-      }
-      #slots {
+
         counter-reset: slot;
       }
       #slots div {
@@ -257,7 +261,9 @@
         height: 1.19em;
         display: grid;
         place-items: center;
-        background: rgb(0 0 0 / 42%);
+        background: rgb(0 0 0 / 60%);
+        margin-inline: 0.065em;
+        animation: add-slot 0.28s cubic-bezier(0.21, 0.8, 0.29, 1) backwards;
         border-radius: 0.22em;
       }
       #slots div::before {
@@ -272,16 +278,33 @@
       #slots .sprite {
         width: 84%;
         height: 84%;
-        rotate: -7deg;
-        translate: 4% 4%;
       }
-      #slots div:not(:empty) {
-        background: rgb(0 0 0 / 60%);
-        animation: pop 0.25s;
+      /* Compensate for uneven transparent padding in the 192px atlas cells. */
+      #slots .p0 {
+        translate: -3.1% -1%;
+      }
+      #slots .p1 {
+        translate: 0.5% -1%;
+      }
+      #slots .p2 {
+        translate: 3.6% -1%;
+      }
+      #slots .p3 {
+        translate: -2.9% 3.1%;
+      }
+      @keyframes add-slot {
+        from {
+          margin-inline: -0.595em;
+          transform: scale(0);
+        }
+        75% {
+          transform: scale(1.05);
+        }
       }
       #overlay {
         background: #0002;
-        backdrop-filter: blur(5px);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
         display: grid;
         place-items: center;
         padding: var(--top) var(--right) var(--bottom) var(--left);
@@ -333,8 +356,33 @@
         --dark: #ed114c;
         width: max(38px, 1.29em);
         aspect-ratio: 1;
-        line-height: 0.9;
+        position: relative;
         rotate: 6deg;
+      }
+      #close::before,
+      #close::after,
+      #close span::before,
+      #close span::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 76%;
+        height: 36%;
+        border-radius: 999px;
+        background: #090809;
+        transform: translate(-50%, -50%) rotate(45deg);
+      }
+      #close::after,
+      #close span::after {
+        transform: translate(-50%, -50%) rotate(-45deg);
+      }
+      #close span::before,
+      #close span::after {
+        z-index: 1;
+        width: 59%;
+        height: 19%;
+        background: white;
       }
       #items {
         display: grid;
@@ -567,12 +615,12 @@
       }
       @keyframes catch {
         from {
-          translate: 0 -65%;
+          transform: translateY(-65%);
           scale: 0.3;
           rotate: -38deg;
         }
         60% {
-          translate: 0 3%;
+          transform: translateY(3%);
           scale: 1.18;
         }
       }
@@ -613,7 +661,7 @@
         }
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-B0PHROvc.js"></script>
+    <script type="module" crossorigin src="./assets/index-C1S0aOYJ.js"></script>
   </head>
   <body>
     <main>
@@ -659,7 +707,7 @@
             <i id="panelIcon"></i>
             <h2 id="heading" class="outline"></h2>
             <strong class="outline" id="progress"></strong>
-            <button class="glossy" id="close" aria-label="Закрыть"><span class="outline">×</span></button>
+            <button class="glossy" id="close" aria-label="Закрыть"><span aria-hidden="true"></span></button>
           </header>
           <div id="items"></div>
           <footer></footer>

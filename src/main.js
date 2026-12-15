@@ -29,7 +29,8 @@ renderer.shadowMap.enabled = true
 renderer.shadowMap.type = T.PCFShadowMap
 const scene = new T.Scene()
 scene.background = new T.Color(0xadd771)
-const camera = new T.PerspectiveCamera(38, 1, 0.18, 84)
+const baseFov = 38
+const camera = new T.PerspectiveCamera(baseFov, 1, 0.18, 84)
 const sun = new T.DirectionalLight(0xffedbd, 2.46)
 sun.position.set(-6, 10, 4)
 sun.castShadow = true
@@ -264,6 +265,12 @@ function loop(now) {
   const dt = Math.max(0, Math.min(0.06, (now - prev) * 0.001))
   prev = now
   if (!document.hidden && !sdk.suspended) {
+    const fov = baseFov + 7 * ui.zoomOut
+    if (camera.fov !== fov) {
+      camera.fov = fov
+      camera.updateProjectionMatrix()
+      resized = true
+    }
     if (ui.open) {
       // Resizing the drawing buffer clears it, even while the scene is paused.
       if (resized) render()
