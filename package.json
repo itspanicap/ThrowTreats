@@ -1,0 +1,24 @@
+{
+  "name": "throw-treats",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build --base ./",
+    "crazygames": "npm run build -- --mode crazygames --outDir dist/crazygames",
+    "playgama": "npm run build -- --mode playgama --outDir dist/playgama",
+    "test": "node --test tests/*.test.js",
+    "pages": "npm run build -- --outDir docs",
+    "portals": "npm run crazygames && npm run playgama && node tools/archive.js",
+    "publish-build": "npm run pages && npm run portals"
+  },
+  "dependencies": {
+    "@playgama/bridge": "2.5.3",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "fflate": "0.8.4",
+    "prettier": "3.10.3",
+    "vite": "7.3.8"
+  }
+}
