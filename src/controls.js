@@ -67,7 +67,6 @@ export function controls(canvas) {
   canvas.addEventListener('pointerdown', (e) => {
     if (pointer !== null || e.button !== 0) return
     const [x, y] = gamePoint(e, view)
-    if (x >= view.width / 2) return
     pointer = e.pointerId
     canvas.setPointerCapture(pointer)
     track = joystick(x, y, radius, view.width, view.height)
