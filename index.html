@@ -153,24 +153,28 @@
         transform: translate(-50%, -100%);
         padding: 0.22em 0.76em 0.26em;
         line-height: 1.1;
-        background: white;
-        border-radius: 0.6em;
+        white-space: nowrap;
         font-size: 0.5em;
         color: #29244a;
         filter: drop-shadow(0 0.13em 0.13em #34266430);
         transform-origin: 50% calc(100% + 0.4em);
         will-change: transform;
       }
-      #greeting::after {
-        content: '';
+      #greeting svg {
         position: absolute;
-        left: 50%;
-        top: calc(100% - 1px);
-        transform: translateX(-50%);
-        width: 0.96em;
-        height: calc(0.4em + 1px);
-        background: white;
-        clip-path: polygon(0 0, 100% 0, 50% 100%);
+        inset: -0.12em -0.08em auto;
+        width: calc(100% + 0.16em);
+        height: calc(100% + 0.52em);
+        z-index: -1;
+        fill: white;
+      }
+      #greeting span {
+        animation: type-letter 1ms steps(1) backwards;
+        animation-delay: calc(90ms * var(--letter));
+      }
+      @keyframes type-letter {
+        from { visibility: hidden; }
+        to { visibility: visible; }
       }
     </style>
     <script type="module" crossorigin src="./assets/index-D7gC4seZ.js"></script>
@@ -179,7 +183,14 @@
     <canvas
       aria-label="Двигайтесь с помощью WASD, стрелок или перетаскивания. Соберите подарки и отнесите их в белый круг."
     ></canvas>
-    <div id="greeting" hidden>Hiii</div>
+    <div id="greeting" hidden>
+      <svg viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M5 19 Q6 4 23 6 Q32 -2 47 5 Q60 -3 73 5 Q88 -2 97 6 Q114 4 115 19
+          Q124 29 115 39 Q114 54 97 52 Q88 60 73 53 Q70 55 69 55 L60 69 L51 55
+          Q50 55 47 53 Q32 60 23 52 Q6 54 5 39 Q-4 29 5 19Z" />
+      </svg>
+      <span style="--letter: 1">H</span><span style="--letter: 2">i</span><span style="--letter: 3">i</span><span style="--letter: 4">i</span>
+    </div>
     <div id="stick" aria-hidden="true"><i></i></div>
     <div id="hud">
       <div class="stat" title="Подарки в руках">
