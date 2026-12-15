@@ -1,3 +1,5 @@
+import { hud, greeting } from './hud.js'
+import { neighbor, neighborSite } from './neighbor.js'
 import binary from './body.bin?url&inline'
 import { sound } from './sound.js'
 import { sunTracker } from './shadows.js'
@@ -43,7 +45,10 @@ scene.add(
   ground(),
 )
 const fadeTrees = decorate(scene)
-const hero = createHero(Uint8Array.from(atob(binary.split(',')[1]), (s) => s.charCodeAt(0)).buffer)
+const bytes = Uint8Array.from(atob(binary.split(',')[1]), (s) => s.charCodeAt(0)).buffer
+const hero = createHero(bytes)
+const capacity = 5
+const showScore = hud(capacity)
 scene.add(hero.body)
 const shadow = disk(scene, 0, 0.011, 0, 0.69, 0.482, 0.55)
 const gifts = packages(scene),
@@ -51,8 +56,9 @@ const gifts = packages(scene),
   fx = effects(scene),
   depot = pad(scene),
   input = controls(canvas)
+const friend = neighbor(scene, bytes)
 const obstacles = trees.map(([x, z, s]) => [x, z, 0.52 * s + 0.24])
-obstacles.push([delivery.x, delivery.z - 0.14, 0.92])
+obstacles.push([neighborSite.x, neighborSite.z, neighborSite.r], [delivery.x, delivery.z - 0.14, 0.92])
 const physics = crates(scene, audio.impact)
 const updateDisks = batchDisks(scene, shadow)
 const { damp, clamp } = T.MathUtils
@@ -63,7 +69,8 @@ function resize() {
   const w = innerWidth,
     h = innerHeight
   camera.aspect = w / h
-  distance = 13.3 * Math.max(1, Math.min(1.54, (1.19 / camera.aspect) ** 0.58))
+  distance =
+    13.3 * Math.max(1, Math.min(1.83, 0.707 / camera.aspect), Math.min(1.54, (1.19 / camera.aspect) ** 0.58))
   camera.updateProjectionMatrix()
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(pixelBudget / (w * h))))
   renderer.setSize(w, h, false)
@@ -79,6 +86,7 @@ let x = 0,
   camZ = 0,
   t = 0,
   stepIndex = 0,
+  strokeIndex = -1,
   rippleTimer = 0,
   done = 0
 const target = vec(),
@@ -131,7 +139,19 @@ function frame(dt) {
     dt ? (x - beforeX) / dt : vx,
     dt ? (z - beforeZ) / dt : vz,
   )
-  if (speed > 0.25 && Math.floor(pose.step / Math.PI) !== stepIndex) {
+  if (swim > 0.48) {
+    const stroke = Math.floor((pose.stroke - 0.65) / (2 * Math.PI))
+    if (stroke !== strokeIndex && speed > 0.14) {
+      audio.foot('splash', speed, 0)
+      for (const s of [-1, 1])
+        fx.footstep(
+          x + 0.625 * sin(yaw) + s * 0.582 * cos(yaw),
+          z + 0.625 * cos(yaw) - s * 0.582 * sin(yaw),
+          true,
+        )
+    }
+    strokeIndex = stroke
+  } else if (speed > 0.25 && Math.floor(pose.step / Math.PI) !== stepIndex) {
     stepIndex = Math.floor(pose.step / Math.PI)
     const side = stepIndex % 2 ? 0.164 : -0.164
     audio.foot(wet < 1 ? 'splash' : lawn(x, z) > 0 ? 'grass' : 'step', speed, side)
@@ -155,7 +175,7 @@ function frame(dt) {
       m.scale.setScalar(smooth(0, 0.32, b.timer + 0.001))
       m.position.set(b.x, 0.14 + 0.048 * sin(t * 2.77 + b.phase), b.z)
       m.rotation.set(0, ((b.phase % 1) - 0.5) * 1.04 + 0.098 * sin(t * 1.5 + b.phase), 0)
-      if (d < 1.04 && stack.length < 5 && padDist > delivery.r) {
+      if (d < 1.04 && stack.length < capacity && padDist > delivery.r) {
         b.state = 'held'
         b.timer = 0
         stack.push(b)
@@ -192,9 +212,9 @@ function frame(dt) {
       pose.turn * (0.073 + i * 0.052)
     const f = smooth(0, 0.255, b.timer)
     target.set(
-      x + (0.648 + 0.047 * i) * sin(yaw) + wave * cos(yaw),
-      y + 1.012 + pose.lift + i * 0.598 + 0.096 * swim,
-      z + (0.648 + 0.047 * i) * cos(yaw) - wave * sin(yaw),
+      x + (0.648 + pose.reach + 0.047 * i) * sin(yaw) + wave * cos(yaw),
+      y + 1.012 + pose.lift + i * 0.598 + 0.133 * swim,
+      z + (0.648 + pose.reach + 0.047 * i) * cos(yaw) - wave * sin(yaw),
     )
     m.position.lerpVectors(b.from, target, f)
     m.position.y += sin(Math.PI * f) * 0.27
@@ -214,6 +234,8 @@ function frame(dt) {
     audio.send()
     stack.length = 0
   }
+  friend.animate(t, dt, x, z)
+  showScore(stack.length, done)
   fadeTrees(x, z, dt)
   depot.update(t, dt)
   physics.update(dt, x, z)
@@ -227,6 +249,7 @@ function frame(dt) {
   trackSun(resized)
   resized = false
   renderer.render(scene, camera)
+  greeting(friend.project(camera), t)
 }
 let prev = performance.now(),
   samples = 0,
@@ -257,6 +280,7 @@ requestAnimationFrame(loop)
 if (import.meta.env.DEV)
   window.debugGame = {
     physics,
+    friend,
     scene,
     renderer,
     camera,

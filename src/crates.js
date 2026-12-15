@@ -1,3 +1,4 @@
+import { neighborSite } from './neighbor.js'
 import * as T from 'three'
 import { World, Body, Box, Vec3, Plane, Sphere, Cylinder } from 'cannon-es'
 import { Sculpt, paint, tint, disk, vec, cos, sin } from './mesh.js'
@@ -88,6 +89,7 @@ export function crates(scene, impact = () => {}) {
   }
   for (const [x, z, s] of gardens) add(new Cylinder(0.24 * s, 0.42 * s, 2.3 * s, 8), x, s, z)
   add(new Cylinder(0.48, 0.61, 0.61, 10), delivery.x, 0.3, delivery.z - 0.14)
+  add(new Cylinder(0.378, 0.39, 1.97, 10), neighborSite.x, 0.99, neighborSite.z)
   const player = add(new Sphere(0.423), 0, 0.49, 0, { type: Body.KINEMATIC, allowSleep: false })
   player.addShape(new Sphere(0.36), new Vec3(0, 0.66, 0))
   const shape = timber()

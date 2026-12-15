@@ -7,6 +7,7 @@ export function sound(canvas) {
     muted = false,
     enabled = true,
     lastKnock = -1
+  const button = document.querySelector('#mute')
   const samples = new Map(),
     voices = new Set()
   const cycles = {}
@@ -59,14 +60,22 @@ export function sound(canvas) {
     if (context.state !== 'running') context.resume().catch(() => {})
   }
   function sync() {
-    if (!master) return
     const on = enabled && !muted
+    button.setAttribute('aria-pressed', String(!on))
+    button.setAttribute('aria-label', on ? 'Выключить звук' : 'Включить звук')
+    button.disabled = !enabled
+    if (!master) return
     master.gain.setTargetAtTime(on ? 0.76 : 0, context.currentTime, 0.012)
     if (!on)
       for (const voice of voices) {
         voice.stop(context.currentTime + 0.062)
       }
   }
+  button.addEventListener('click', () => {
+    muted = !muted
+    unlock()
+    sync()
+  })
   canvas.addEventListener('pointerdown', unlock)
   canvas.addEventListener('pointerup', unlock)
   addEventListener('keydown', (e) => {

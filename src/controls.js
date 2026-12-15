@@ -1,6 +1,6 @@
 // All distances, including knob travel, are in CSS pixels.
 export function joystick(ox, oy, radius, width, height) {
-  const travel = 0.455 * radius
+  const travel = 0.635 * radius
   const clamp = (x, size) => Math.max(radius + 2, Math.min(size - radius - 2, x))
   return (px, py) => {
     const dx = px - ox,
@@ -33,12 +33,20 @@ export function controls(canvas) {
     valid = /^(Key[WASD]|Arrow(Up|Down|Left|Right))$/
   let pointer = null,
     track,
+    radius,
     axis
   function release() {
     pointer = null
     axis = track = null
     stick.classList.remove('active')
+    stick.style.removeProperty('left')
+    stick.style.removeProperty('top')
+    knob.style.transform = ''
+    const short = Math.min(innerWidth, innerHeight)
+    radius = Math.min(short * 0.13, Math.max(36, Math.min(70, short * 0.108)))
+    stick.style.setProperty('--size', radius * 2 + 'px')
   }
+  release()
   function reset() {
     release()
     keys.clear()
@@ -57,13 +65,11 @@ export function controls(canvas) {
     if (pointer !== null || e.button !== 0) return
     pointer = e.pointerId
     canvas.setPointerCapture(pointer)
-    const short = Math.min(innerWidth, innerHeight)
-    const radius = Math.min(
-      short * 0.16,
-      e.pointerType === 'mouse' ? Math.min(76, short * 0.086) : Math.min(88, Math.max(46, short * 0.137)),
-    )
-    track = joystick(e.clientX, e.clientY, radius, innerWidth, innerHeight)
-    stick.style.setProperty('--size', radius * 2 + 'px')
+    const home = stick.getBoundingClientRect()
+    const x = home.x + home.width / 2,
+      y = home.y + home.height / 2
+    const atHome = Math.hypot(e.clientX - x, e.clientY - y) < radius
+    track = joystick(atHome ? x : e.clientX, atHome ? y : e.clientY, radius, innerWidth, innerHeight)
     move(e)
     stick.classList.add('active')
   })

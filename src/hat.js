@@ -20,11 +20,6 @@ const knit = paint({
   float detail=1.-smoothstep(.28,.8,length(fwidth(stitch)));
   float line=fract(stitch.y+.83*abs(fract(stitch.x)-.5));
   outgoingLight*=1.+detail*(.14*cos(line*6.283)-.06);
-  float h=pos.y+.009*sin(5.*a+.42);
-  float d=abs(fract(a*2.54648)-.5)+abs(h-.407)*8.5;
-  float aa=max(fwidth(d)*.5,.028);
-  float lace=(1.-smoothstep(.25-aa,.25+aa,d))*smoothstep(.31,.36,h);
-  outgoingLight=mix(outgoingLight,vec3(1.,.74,.46)*(.58+.55*outgoingLight.r),.88*lace);
 `,
 })
 
@@ -39,8 +34,8 @@ function trim(head) {
     [0.212, 0.504],
     [0.26, 0.492],
     [0.306, 0.464],
-    [0.339, 0.436],
-    [0.331, 0.374],
+    [0.324, 0.434],
+    [0.32, 0.353],
   ]
   g.surface(rows.length, 112, (j, a) => {
     const f = j / (rows.length - 1)
@@ -140,17 +135,19 @@ export function santaHat(head) {
     vel = new Float32Array(5)
   const direction = vec(),
     rotation = new T.Quaternion()
-  let swivel = 0,
+  let aim = 0,
+    swivel = 0,
     inertia = 0
   return (dt, t, phase, run, turn, kick, dx, dz) => {
     // Convert the actual travel direction to head space, including body lean,
     // head turns, sliding along obstacles and the lag while changing direction.
     const speed = Math.hypot(dx, dz)
-    const strength = T.MathUtils.smoothstep(speed, 0.1, 3.35)
+
     brim.getWorldQuaternion(rotation)
     direction.set(-dx, 0, -dz).applyQuaternion(rotation.invert())
     const angle = Math.atan2(-direction.z, direction.x)
-    const aim = strength * angle + (1 - strength) * (0.07 * sin(t * 1.72) + 0.13)
+    // Hold the last heading after stopping. Ignore tiny residual velocities.
+    if (speed > 0.39) aim = angle
     for (let remaining = dt; remaining > 0; remaining -= 1 / 120) {
       const h = Math.min(1 / 120, remaining)
       const delta = aim - swivel
@@ -158,7 +155,7 @@ export function santaHat(head) {
       swivel += inertia * h
       for (let i = 1; i <= 4; i++) {
         const delay = phase - 0.47 * i
-        const target = 0.044 * sin(t * 3.7 - i * 0.63) + run * (0.081 + 0.124 * sin(delay * 2)) + 0.162 * kick
+        const target = 0.012 * sin(t * 2.4 - i * 0.63) + run * (0.081 + 0.124 * sin(delay * 2)) + 0.162 * kick
         vel[i] += h * ((target - pitch[i]) * (890 - 109 * i) - vel[i] * 25)
         pitch[i] += vel[i] * h
       }
@@ -167,7 +164,7 @@ export function santaHat(head) {
     for (let i = 1; i <= 4; i++) {
       const delay = phase - 0.47 * i
       chain[i].rotation.set(
-        0.035 * sin(t * 2.83 - 0.6 * i) + 0.066 * run * sin(delay) + 0.053 * turn,
+        0.009 * sin(t * 2.4 - 0.6 * i) + 0.066 * run * sin(delay) + 0.053 * turn,
         0.104 * run * sin(delay) - 0.021 * inertia,
         pitch[i] + 0.043 * run * sin(delay) - 0.028 * turn,
       )
