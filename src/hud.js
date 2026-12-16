@@ -170,7 +170,7 @@ export function hud(p, canvas, actions) {
               actions.travel(i)
               return true
             }),
-          'roll',
+          'roll' + i,
           'Area ' + (i + 1),
           b.trim,
         )
@@ -183,7 +183,7 @@ export function hud(p, canvas, actions) {
         'Sell ' + zones[q.i].flavor.toLowerCase() + ' scoops · ' + p.served + ' / ' + q.goal,
         '+' + price(q.reward),
         null,
-        'roll',
+        'roll' + q.i,
         'Auto bonus',
         zones[q.i].trim,
       )
@@ -259,6 +259,16 @@ export function hud(p, canvas, actions) {
     label('strength', fmt(p.strength))
     label('gain', '+' + tapPower(p) + ' / tap')
     label('load', n + ' / ' + b.capacity)
+    html(
+      'flavorIcon',
+      icon(
+        'roll' +
+          Math.max(
+            0,
+            p.roll.findLastIndex((n) => n > 0),
+          ),
+      ),
+    )
     $('tool').style.setProperty('--rarity', b.color)
     $('tool').title = b.name
     html('tool', icon('tool' + p.tool) + '<span>' + b.rarity + '</span>')

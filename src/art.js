@@ -80,39 +80,54 @@ export function emblem(a, x, y, z, r, c = gold) {
   }
 }
 export function fir(a, x, z, s, lit = false) {
-  a.post(x, 0, z, 0.18 * s, 0.88 * s, 0x86413f)
-  for (let j = 0; j < 3; j++) {
-    const y = (0.52 + j * 0.83) * s,
-      w = (1.1 - j * 0.19) * s,
-      h = (1.55 - j * 0.1) * s
+  a.post(x, 0, z, 0.179 * s, 0.887 * s, 0x6f3a25)
+  for (let j = 0; j < 4; j++) {
+    const y = (0.481 + j * 0.664) * s,
+      w = (1.113 - j * 0.178) * s,
+      h = (1.453 - j * 0.087) * s
+    const branches = [0x005547, 0x046458, 0x008466, 0x029c71][j]
+    const drape = (t) => 0.078 * s * cos(7 * t + j * 1.6)
     for (let k = 0; k < 2; k++) {
-      const off = k * 0.31 * s,
-        c = k ? snow : [0x057371, 0x039780, 0x10b889][j]
-      a.surface(6, 12, (i, t) => {
-        const r = [0.42, 0.96, 1, 0.88, 0.23, 0.03][i] * w * (1 - 0.05 * k)
-        const v = [0.05, 0, 0.07, 0.26, 0.81, 1][i]
+      const color = k ? snow : branches
+      const radius = k
+        ? [0.56, 0.87, 0.902, 0.82, 0.56, 0.207, 0.062, 0.012]
+        : [0.38, 0.973, 1, 0.926, 0.56, 0.207, 0.062, 0.012]
+      const v = [0.055, 0, 0.088, 0.196, 0.426, 0.752, 0.951, 1]
+      a.surface(8, 21, (i, t) => {
+        const wave = drape(t) * (1 - v[i])
+        const r = radius[i] * w * (1 + wave * 0.49)
         return [
-          x + cos(t) * r,
-          y + off + v * h + 0.068 * s * (1 - v) * cos(t * 6 + k),
-          z + sin(t) * r,
-          tint(c, 0.69 + v * 0.33 + (i > 2 ? 0.1 : 0)),
+          x + r * cos(t),
+          y + (k ? 0.236 * s : 0) + h * v[i] + wave * (k ? 1.4 : 1),
+          z + r * sin(t),
+          tint(color, [0.47, 0.67, 0.82, 0.96, 1.03, 1.06, 1.12, 1.13][i]),
         ]
       })
     }
     if (lit) {
-      for (let k = 0; k < 10; k++) {
-        const t = (k * TAU) / 10 + j * 0.35
+      const n = 11 - j * 2
+      for (let k = 0; k < n; k++) {
+        const t = (k * TAU) / n + 0.26 * j,
+          wave = drape(t)
+        const px = x + w * cos(t) * 0.987,
+          pz = z + w * sin(t) * 0.987
+        const py = y + s * 0.138 + wave
+        const size = s * (k % 2 ? 0.112 : 0.139)
+        a.ball(px, py, pz, size, [red, gold, 0x00ddda, gold, 0xf33551][k % 5])
         a.ball(
-          x + w * 0.95 * cos(t),
-          y + s * (0.19 + 0.12 * cos(3 * t)),
-          z + w * 0.95 * sin(t),
-          s * 0.119,
-          [red, gold, 0x0abaff, 0xff5299, gold][k % 5],
+          px - size * 0.29,
+          py + 0.4 * size,
+          pz + 0.818 * size,
+          size * 0.227,
+          0xfff3cc,
+          size * 0.285,
+          size * 0.128,
+          6,
         )
       }
     }
   }
-  if (lit) emblem(a, x, s * 3.78, z, s * 0.41)
+  if (lit) emblem(a, x, s * 3.903, z, s * 0.426)
 }
 export function present(a, x, z, s, c, rib) {
   a.box(x, s * 0.43, z, s, s * 0.86, s, c).box(x, s * 0.79, z, s * 1.08, s * 0.23, s * 1.08, c)
@@ -160,17 +175,25 @@ export function snowman(a, x, z) {
   a.post(x, 2, z, 0.66, 0.1, navy, 0.66, 20)
     .post(x, 2.05, z, 0.41, 0.53, navy, 0.47, 18)
     .post(x, 2.1, z, 0.44, 0.15, red, 0.46, 18)
-  a.ball(x, 2.58, z, 0.46, snow, 0.09, 0.46)
-}
-export function cane(a, x, z, s, side) {
-  for (let k = 0; k < 16; k++) {
-    const pos = (j) => [
-      x + side * 0.38 * s * (1 - cos(Math.max(0, j - 10) * 0.56)),
-      (0.2 * Math.min(10, j) + 0.38 * sin(Math.max(0, j - 10) * 0.56)) * s,
-      z,
-    ]
-    a.line(pos(k), pos(k + 1), 0.125 * s, k % 2 ? red : snow)
-  }
+  a.ball(x, 2.58, z, 0.468, snow, 0.091, 0.462)
+  for (let k = -2; k <= 2; k++) a.ball(x + 0.085 * k, 1.392 + 0.018 * k * k, z + 0.539, 0.027, navy)
+  for (let k = 0; k < 3; k++)
+    a.box(
+      x - 0.281 + k * 0.041,
+      0.78 + 0.152 * k,
+      z + 0.674 - 0.061 * k,
+      0.217,
+      0.052,
+      0.026,
+      0xffdf84,
+      0.009,
+      -0.41,
+      0,
+      -0.26,
+    )
+  a.ball(x + 0.265, 2.192, z + 0.361, 0.077, red)
+  a.ball(x + 0.382, 2.243, z + 0.274, 0.065, red)
+  a.ball(x + 0.386, 2.309, z + 0.241, 0.064, 0x169642, 0.128, 0.072)
 }
 export function festoon(a, x1, x2, y, z, sag, n) {
   const points = []
@@ -187,13 +210,6 @@ export function dollop(a, x, y, z, r, c) {
   a.ball(x, y, z, r, c, r * 0.88, r, 13)
   for (let i = 0; i < 8; i++)
     a.ball(x + r * 0.81 * cos(i * 0.785), y - r * 0.32, z + r * 0.81 * sin(i * 0.785), r * 0.26, c)
-}
-export function cone(a, x, z, s, c) {
-  a.post(x, 0, z, 0.16 * s, 1.78 * s, 0xd9893e, 0.68 * s)
-  for (let i = 0; i < 6; i++)
-    a.post(x, (0.34 + 0.25 * i) * s, z, (0.3 + 0.073 * i) * s, 0.06 * s, 0xffb557, (0.32 + 0.073 * i) * s)
-  dollop(a, x, s * 2, z, s * 0.84, c)
-  a.ball(x, 2.79 * s, z, 0.21 * s, red)
 }
 export function candy(a, x, z, s) {
   a.post(x, 0, z, 0.081 * s, 2.45 * s, snow)

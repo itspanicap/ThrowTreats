@@ -1,11 +1,9 @@
 import * as T from 'three'
+import { place, chocolate, peppermint, lantern, wreath, stripedPillar, vignette } from './winter.js'
 import {
   Art,
   fir,
-  cane,
   snowman,
-  cone,
-  candy,
   crystal,
   present,
   festoon,
@@ -17,7 +15,6 @@ import {
   snow,
   navy,
   red,
-  sweets,
 } from './art.js'
 import { rand, tint, matte, enamel, disk, sin, cos, TAU } from './mesh.js'
 import { stalls, sites, half, end, zones, zoneAt, scoop, tools, canEnter } from './game.js'
@@ -91,57 +88,83 @@ function booth(scene, type, c, accent, dark, label, ink) {
     for (let j = 0; j < 6; j++)
       a.box(-0.6 + j * 0.242, 1.55 + j * 0.018, 1.32, 0.154, 0.066 + j * 0.035, 0.065, 0x0280b1, 0.018)
   }
+  for (const side of [-1, 1]) {
+    wreath(a, side * 1.42, 2.42, 1.664, 0.423)
+    a.ball(side * 1.46, 4.227, -0.12, 0.256, snow, 0.09, 0.206)
+  }
   a.attach(group, 0, 0, 0, 0, fadeMaterial())
   group.userData.occluder = { x, z }
   if (selling) group.scale.setScalar(0.94)
   sign(group, label, ink, 3.46, 0, 3.6, 0.24, 0.966)
 }
 
-function pad(scene, type, color) {
-  const { x, z, w, d } = sites[type],
-    a = new Art()
-  a.box(0, 0.022, 0, w + 0.17, 0.066, d + 0.17, snow, 0.031).box(0, 0.063, 0, w, 0.068, d, color, 0.032)
-  if (type === 'speed') {
-    a.box(0, 0.097, 0, 1.99, 0.095, d, navy)
-    for (let j = 0; j < 11; j++) a.box(0, 0.151, -1.02 + j * 0.2, 1.82, 0.013, 0.158, 0x515775, 0.005)
-  }
+function pad(scene, type) {
+  const { x, z, w, d, angle } = sites[type]
   const group = new T.Group()
   group.position.set(x, 0, z)
-  group.rotation.y = sites[type].angle
+  group.rotation.y = angle
   scene.add(group)
+  const a = new Art()
+  // Thin frosted-glass edge, with the same white top on all three pads.
+  a.box(0, 0.037, 0, w + 0.072, 0.102, d + 0.072, 0x80b2d2, 0.041)
+  a.box(0, 0.086, 0, w, 0.082, d, 0xfcffff, 0.035)
+  if (type === 'speed') {
+    for (const side of [-1, 1]) {
+      a.box(1.01 * side, 0.147, 0, 0.095, 0.072, d - 0.36, 0xb2c7e0, 0.032)
+      a.box(1.01 * side, 0.17, 0.873, 0.107, 0.053, 0.22, navy, 0.022)
+    }
+    for (let i = 0; i < 10; i++) a.box(0, 0.131, -0.938 + 0.2 * i, 1.9, 0.009, 0.023, 0xbad5e4, 0)
+  }
   a.attach(group)
   decal(
     group,
     w,
     d,
     0,
-    0.167,
+    0.152,
     0,
     (c, W, H) => {
-      c.strokeStyle = 'white'
+      c.lineCap = 'round'
       c.lineJoin = 'round'
-      c.lineWidth = 9
-      c.setLineDash([36, 19])
+      c.fillStyle = '#d0ebff'
       c.beginPath()
-      c.roundRect(13, 13, W - 26, H - 26, 36)
+      c.roundRect(12, 12, W - 24, H - 24, 39)
+      c.fill()
+      c.fillStyle = '#ffffff'
+      c.beginPath()
+      c.roundRect(36, 36, W - 72, H - 72, 29)
+      c.fill()
+      c.strokeStyle = '#8fb7d9'
+      c.lineWidth = 6
+      c.setLineDash([24, 15])
+      c.beginPath()
+      c.roundRect(23, 23, W - 46, H - 46, 34)
       c.stroke()
       c.setLineDash([])
-      c.fillStyle = '#fff'
       if (type === 'sell') {
-        c.font = '900 145px Montserrat, sans-serif'
+        c.font = '900 148px Montserrat, sans-serif'
         c.textAlign = 'center'
         c.textBaseline = 'middle'
-        c.strokeStyle = '#06885b'
-        c.strokeText('SELL', W / 2, H * 0.525)
-        c.fillText('SELL', W / 2, H * 0.51)
+        c.strokeStyle = '#29466b'
+        c.lineWidth = 17
+        c.strokeText('SELL', W * 0.5, H * 0.535)
+        c.strokeText('SELL', W * 0.5, H * 0.51)
+        c.fillText('SELL', W * 0.5, H * 0.51)
       } else {
+        if (type === 'speed') {
+          c.fillStyle = '#d6e4f4'
+          for (let i = 0; i < 10; i++) c.fillRect(W * 0.25, H * 0.164 + i * H * 0.073, W * 0.5, 3)
+        }
         for (let k = 0; k < 2; k++) {
           c.beginPath()
-          c.lineWidth = 32
-          c.lineCap = 'round'
-          c.moveTo(W / 2 - 92, H * 0.483 + k * 91)
-          c.lineTo(W / 2, H * 0.336 + k * 91)
-          c.lineTo(W / 2 + 92, H * 0.483 + k * 91)
+          c.moveTo(W / 2 - 88, H * 0.48 + k * 87)
+          c.lineTo(W / 2, H * 0.337 + k * 87)
+          c.lineTo(W / 2 + 88, H * 0.48 + k * 87)
+          c.lineWidth = 45
+          c.strokeStyle = '#53789e'
+          c.stroke()
+          c.lineWidth = 27
+          c.strokeStyle = '#fff'
           c.stroke()
         }
       }
@@ -149,7 +172,6 @@ function pad(scene, type, color) {
     -Math.PI / 2,
   )
 }
-
 function plaza(scene) {
   const a = new Art()
   a.box(0, -0.42, 0, 55, 0.65, 42, 0xb6d9f4, 0)
@@ -172,40 +194,37 @@ function plaza(scene) {
   booth(scene, 'shop', 0x4256f5, 0x54d9ff, 0x26316e, 'SHOVELS', '#3771ec')
   booth(scene, 'speed', 0xf22e44, 0xff9842, 0x902437, 'TRAIN', '#ec3d33')
   booth(scene, 'sell', 0x04aa82, 0x74f4bd, 0x104e63, 'SELL', '#00ac72')
-  pad(scene, 'shop', 0x378cf8)
-  pad(scene, 'speed', 0xff6d3e)
-  pad(scene, 'sell', 0x19df89)
+  for (const name of Object.keys(sites)) pad(scene, name)
   const b = new Art()
+  // The plaza stays clear between the three stalls. Decorations sit in
+  // compact groups around the perimeter, leaving space to turn a full roll.
   for (const d of [-1, 1]) {
     for (let j = 0; j < 9; j++) {
-      const z = j * 2.06 - 7.92
-      b.box(d * 14.05, 0.87, z, 2.37, 2.05, 2.1, 0x87c6ee, 0.14)
-      b.ball(d * 14, 1.89, z, 1.38, snow, 0.38, 1.56)
-      if (j % 3 === 1) fir(b, d * 14.5, z, 1.02 + rand() * 0.35)
+      const z = j * 2.04 - 7.93
+      chocolate(b, d * 13.84, z, 2.04, 2.58, (-d * Math.PI) / 2, j)
+      if (j === 0 || j === 5 || j === 8) fir(b, d * 15.03, z, 1.24)
     }
-    for (let k = 0; k < 6; k++) {
-      const x = d * (5.38 + k * 1.68)
-      b.box(x, 0.8, -8.91, 1.76, 1.99, 1.74, 0x8ac8f0, 0.13)
-      b.ball(x, 1.79, -8.88, 1.17, snow, 0.34, 1.02)
+    for (let j = 0; j < 5; j++) {
+      const x = d * (5.437 + j * 1.875)
+      chocolate(b, x, -9.07, 1.875, 2.65, 0, j)
     }
-    fir(b, d * 11.4, -7.55, 1.32, true)
-    fir(b, d * 6.12, -8.91, 1.12)
-    cane(b, d * 11.8, -4.95, 0.97, -d)
-    for (let j = 0; j < 10; j++) {
-      const x = d * (j + 0.48) * 1.46
-      b.ball(x, 0.35, 8.74 + rand() * 0.23, 1.24, snow, 0.59, 1.02)
-      b.box(x, 0.14, 9.06, 1.49, 0.98, 1.49, 0x79b7ee)
-    }
+    fir(b, d * 11.54, -6.36, 1.235, true)
+    fir(b, d * 10.64, -7.12, 0.78)
+    place(b, d * 11.86, 0.016, -4.42, 0.965, -d * 0.33, (g) => peppermint(g, 0, 0, 0.04, d > 0))
+    lantern(b, d * 5.48, -7.13)
+    b.ball(d * 5.43, 0.035, -7.276, 0.816, snow, 0.217, 0.543)
+    for (let j = 0; j < 7; j++) chocolate(b, d * (j + 0.5) * 1.94, 9.13, 1.94, 1.12, Math.PI, j)
   }
   const corner = new Art()
-  corner.ball(-8.54, 0.05, 4.41, 2.62, snow, 0.32, 1.55)
-  fir(corner, -9.46, 4.12, 1.15, true)
-  snowman(corner, -6.72, 4.1)
-  present(corner, -8.39, 4.99, 0.94, red, gold)
-  present(corner, -7.51, 5.29, 0.68, 0x486fea, gold)
+  corner.ball(-8.41, 0, 4.46, 2.71, snow, 0.314, 1.639)
+  corner.ball(-7.11, 0.024, 4.91, 1.38, snow, 0.218, 0.874)
+  fir(corner, -9.21, 3.98, 1.13, true)
+  place(corner, -6.676, 0.082, 4.22, 1.11, 0.56, (g) => snowman(g, 0, 0))
+  place(corner, -8.61, 0.176, 4.89, 1.04, 0.334, (g) => present(g, 0, 0, 0.937, red, gold))
+  place(corner, -7.61, 0.122, 5.168, 0.762, -0.238, (g) => present(g, 0, 0, 0.83, 0x2ba1ea, snow))
   const tree = corner.attach(scene, 0, 0, 0, 0, fadeMaterial())
   tree.userData.occluder = { x: -8.63, z: 4.28 }
-  fir(b, 12.78, 5.93, 1.26, true)
+  fir(b, 12.995, 6.96, 1.101, true)
   for (let k = 0; k < 150; k++) {
     const x = rand() * 25 - 12.5,
       z = rand() * 15 - 7.71,
@@ -254,44 +273,35 @@ function plaza(scene) {
 function sides(scene, i) {
   const start = zones[i].start,
     stop = zones[i + 1]?.start ?? end + 7
-  for (let f = start; f < stop; f += 9) {
+  const sections = Math.ceil((stop - start) / 10),
+    length = (stop - start) / sections
+  for (let j = 0; j < sections; j++) {
+    const f = start + j * length
     const a = new Art()
-    for (const d of [-1, 1]) {
-      for (let j = 0; j < 5; j++) {
-        if (f + j * 1.8 >= stop) break
-        const z = -f - j * 1.8 - 0.9,
-          h = 2.93 + rand() * 2.7
-        a.box(
-          d * (8.13 + rand() * 0.43),
-          h * 0.5 - 1,
-          z,
-          3.2,
-          h + 1.6,
-          2.35,
-          [0x62b5f3, 0xb17dd6, 0x5360be][i],
-          0.24,
-        )
-        a.ball(d * 8, h - 0.22, z, 1.89, snow, 0.61, 1.54)
-        a.box(d * 5.71, 0.05, z, 2.48, 0.88, 2.12, [0x86cbff, 0xff85bf, 0x25c3d1][i], 0.16)
-        a.ball(d * 5.64, 0.47, z, 1.164, snow, 0.34, 1.27)
-        if (j % 2 === 0) {
-          const s = 0.81 + rand() * 0.49
-          const prop = [
-            [fir, cone, cane],
-            [candy, cone, fir],
-            [crystal, fir, cone],
-          ][i][(j / 2 + (d > 0 ? 1 : 0) + Math.floor(f / 9)) % 3]
-          const opt = prop === cane ? -d : prop === cone ? zones[i].color : rand() > 0.47
-          prop(a, d * 5.84, z, s, opt)
-        } else {
-          for (let l = 0; l < 3; l++)
-            a.ball(d * (4.92 + rand() * 0.68), 0.61, z + l * 0.28, 0.28 + rand() * 0.19, zones[i].color)
-        }
-        if (j % 2) fir(a, d * 8.91, z, 1.79)
+    for (const side of [-1, 1]) {
+      const yaw = (-side * Math.PI) / 2
+      const h = 3.8 + 0.38 * cos(j * 1.71 + side)
+      for (let k = 0; k < 5; k++) {
+        const z = -f - ((k + 0.5) * length) / 5
+        chocolate(a, side * 8.24, z, length / 5, h, yaw, k + j * 5)
       }
+      a.box(side * 5.914, 0.045, -f - length * 0.5, 2.87, 0.837, length + 0.015, 0x884432, 0.071)
+      a.box(side * 5.921, 0.446, -f - length * 0.5, 2.931, 0.278, length + 0.074, snow, 0.116)
+      for (let k = 0; k < 7; k++) {
+        const z = -f - ((k + 0.5) * length) / 7
+        a.ball(side * 4.954, 0.503, z, 0.509, snow, 0.148 + 0.079 * cos(k * 1.5), 0.907)
+      }
+      for (let k = 0; k < 2; k++) {
+        const z = -f - length * (0.246 + k * 0.481 + side * 0.059)
+        vignette(a, side, z, i, j * 2 + k, zones[i].color)
+      }
+      // Leave a gap between the foreground groups and the high treeline.
+      const pz = -f - length * (side < 0 ? 0.728 : 0.291)
+      fir(a, side * 10.043, pz, 1.61)
+      fir(a, side * 10.728, pz + 1.922, 1.265)
     }
     const mesh = a.attach(scene)
-    mesh.userData.section = -f - 4.5
+    mesh.userData.section = -f - length / 2
   }
 }
 function gate(scene, b, i) {
@@ -299,15 +309,13 @@ function gate(scene, b, i) {
     a = new Art()
   for (const d of [-1, 1]) {
     const x = d * 4.56
-    a.post(x, 0, z, 0.4, 0.57, navy)
-    for (let k = 0; k < 10; k++) a.post(x, 0.51 + k * 0.352, z, 0.235, 0.353, k % 2 ? snow : red)
-    a.post(x, 3.93, z, 0.318, 0.18, gold)
-    a.ball(x, 4.29, z, 0.31, gold)
-    emblem(a, x, 4.63, z, 0.43)
-    a.ball(x, 0.14, z, 0.72, snow, 0.3, 0.63)
+    stripedPillar(a, x, z, [red, 0xd92d78, 0x038982][i])
   }
   const lights = new Art()
-  festoon(lights, -4.57, 4.57, 4.14, z, 0.83, 21)
+  for (const side of [-1, 1]) {
+    festoon(lights, side * 4.57, 0, 4.11, z, 0.51, 9)
+  }
+  wreath(lights, 0, 4.06, z + 0.095, 1.017)
   const cord = lights.attach(scene)
   cord.material = enamel.clone()
   cord.material.transparent = true
@@ -526,7 +534,7 @@ export function world(scene) {
   for (let i = -4; i <= 4; i++) {
     fir(finish, i * 2.23, -end - 9.2, 1.65 + rand() * 0.8, true)
     finish.ball(i * 1.36, 0.27, -end - 6.6, 1.51, snow, 0.93, 1.63)
-    finish.box(i * 1.36, 0.25, -end - 6.8, 1.68, 1.23, 2, 0x86c5fa)
+    chocolate(finish, i * 1.36, -end - 6.91, 1.36, 1.57, 0, i + 4)
   }
   for (const d of [-1, 1]) {
     const x = d * 3.94

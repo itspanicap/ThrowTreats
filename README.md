@@ -12,9 +12,9 @@ Open **SnowRoll.html** in the source ZIP, or extract **docs/downloads/offline.zi
 | --- | --- |
 | Drag, WASD or arrows | Walk and scoop automatically |
 | Tap the field, Train or Space | Add strength. A second finger works while steering |
-| Blue pad or shovel button | Buy and equip shovels |
-| Orange treadmill | Buy speed. Every second level also improves strength per tap |
-| Return to sell or R | Return just outside the green rectangle |
+| SHOVELS pad or shovel button | Buy and equip shovels |
+| TRAIN treadmill | Buy speed. Every second level also improves strength per tap |
+| Return to sell or R | Return just outside the white SELL pad |
 | Stand on SELL for 1.15 seconds | Sell the roll. Leaving early cancels the sale |
 | Map | Travel to the plaza or a previously reached area |
 | Quests or Q | See the current order and claim milestone rewards |
@@ -69,7 +69,8 @@ The publish-build command only builds files. The two portal builds need separate
 
 - **src/game.js** holds prices, unlock rules, movement bounds, shop transactions, combo timers, orders and save migration.
 - **src/world.js** builds the plaza, gates, pickups and deformable track. Each terrain section has its own topping pattern and scenery.
-- **src/art.js** builds the decorations, signs, three shovels and spinning rolls. **src/icons.js** defines the matching HUD drawings.
+- **src/art.js** builds the signs, shovels, spinning rolls and trees. **src/winter.js** builds snow-capped chocolate walls and groups the seasonal decorations along the track.
+- **src/icons.js** selects the 16 generated raster icons in **src/hud.webp**, a transparent 4 × 4 sprite sheet.
 - **src/main.js** runs the simulation, camera, input, local saves and effects. Development builds expose window.debugGame for local testing.
 - **src/hud.js** and **index.html** define the English interface and menus. **src/display.js** and **src/controls.js** handle landscape touch input.
 - **src/hero.js**, **src/hat.js**, **src/mesh.js** and **src/body.bin** supply the animated character and materials. The original optional asset and physics modules remain available for future work.

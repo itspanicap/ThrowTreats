@@ -77,6 +77,13 @@ export function inside(p, r, pad = 0) {
 const obstacles = [
   ...Object.values(stalls).map((s) => ({ ...s, w: 4.38, d: 2.87 })),
   { x: -8.31, z: 4.26, w: 5.14, d: 3.05 },
+  // Keep the player out of the lamps and trees along the chocolate wall.
+  ...[-1, 1].flatMap((side) => [
+    { x: side * 5.48, z: -7.13, w: 1.28, d: 1.32 },
+    { x: side * 11.54, z: -6.36, w: 2.86, d: 2.76 },
+    { x: side * 11.86, z: -4.42, w: 1.06, d: 1.22 },
+  ]),
+  { x: 12.995, z: 6.96, w: 2.66, d: 2.54 },
 ]
 function occupied(x, z) {
   return obstacles.some((o) => inside({ x, z }, o))

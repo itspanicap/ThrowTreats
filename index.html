@@ -112,7 +112,11 @@
         outline: 0.065rem solid #fff;
         outline-offset: 0.065rem;
       }
-      svg {
+      .sprite {
+        background-image: var(--sprites);
+        background-size: 400% 400%;
+        background-repeat: no-repeat;
+        pointer-events: none;
         width: 1em;
         height: 1em;
         flex-shrink: 0;
@@ -167,7 +171,7 @@
           0 0.055rem #1418446e;
         position: relative;
       }
-      .stat svg {
+      .stat .sprite {
         position: absolute;
         top: 50%;
         transform: translateY(-50%);
@@ -201,9 +205,9 @@
         width: 1.18rem;
         height: 1.14rem;
       }
-      .round svg {
-        width: 0.907rem;
-        height: 0.907rem;
+      .round .sprite {
+        width: 1rem;
+        height: 1rem;
       }
       .round span {
         position: absolute;
@@ -230,13 +234,13 @@
         width: 0.94rem;
         border-radius: 50%;
       }
-      #mute svg,
-      #fullscreen svg {
-        width: 0.591rem;
-        height: 0.591rem;
+      #mute .sprite,
+      #fullscreen .sprite {
+        width: 0.725rem;
+        height: 0.725rem;
       }
-      #mute[aria-pressed='true'] .on,
-      #mute:not([aria-pressed='true']) .off {
+      #mute[aria-pressed='true'] .sound,
+      #mute:not([aria-pressed='true']) .muted {
         display: none;
       }
       #foot {
@@ -254,10 +258,10 @@
           0 0.07rem var(--ink);
         position: relative;
       }
-      #tool svg {
-        width: 1.55rem;
-        height: 1.55rem;
-        transform: translateY(-0.107rem);
+      #tool .sprite {
+        width: 1.44rem;
+        height: 1.44rem;
+        transform: translateY(-0.065rem);
       }
       #tool span {
         position: absolute;
@@ -294,7 +298,7 @@
         align-items: center;
         justify-content: center;
       }
-      #meter svg {
+      #meter .sprite {
         position: absolute;
         top: 50%;
         transform: translateY(-50%);
@@ -326,7 +330,7 @@
         padding: 0 0.26rem 0 0.09rem;
         gap: 0.085rem;
       }
-      #power svg {
+      #power .sprite {
         width: 1.23rem;
         height: 1.23rem;
         transform: rotate(-10deg);
@@ -393,8 +397,8 @@
         background: linear-gradient(#89ff69, #35df61 49%, #18bd61 50%);
         white-space: nowrap;
       }
-      #back svg,
-      #offer svg {
+      #back .sprite,
+      #offer .sprite {
         width: 0.59rem;
         height: 0.59rem;
       }
@@ -424,7 +428,7 @@
         align-items: center;
         gap: 0.06rem;
       }
-      .pop svg {
+      .pop .sprite {
         width: 0.66rem;
         height: 0.66rem;
       }
@@ -496,7 +500,7 @@
         gap: 0.087rem;
         align-items: center;
       }
-      #wallet svg {
+      #wallet .sprite {
         width: 0.54rem;
         height: 0.54rem;
       }
@@ -584,7 +588,7 @@
         padding: 0.09rem 0.14rem;
         background: linear-gradient(#86ff66, #20c964);
       }
-      .row button svg {
+      .row button .sprite {
         width: 0.526rem;
         height: 0.526rem;
       }
@@ -627,7 +631,7 @@
           min-width: 2.48rem;
           padding: 0 0.17rem;
         }
-        html:not(.sideways) #power svg {
+        html:not(.sideways) #power .sprite {
           display: none;
         }
         html:not(.sideways) #middle {
@@ -669,7 +673,7 @@
           </div>
           <div id="meter">
             <div id="fill"></div>
-            <i data-icon="roll"></i><span class="outline" id="load"></span>
+            <i id="flavorIcon" data-icon="roll0"></i><span class="outline" id="load"></span>
           </div>
         </div>
         <button class="btn" id="power">
@@ -682,7 +686,8 @@
         <div class="panel" role="dialog" aria-modal="true" aria-labelledby="title">
           <header>
             <h2 id="title"></h2>
-            <span class="outline" id="wallet"></span><button id="close" aria-label="Close">×</button>
+            <span class="outline" id="wallet"></span
+            ><button id="close" data-icon="close" aria-label="Close"></button>
           </header>
           <div id="items"></div>
           <div id="note"></div>
