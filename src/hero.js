@@ -25,12 +25,35 @@ export function createRig(bytes, neighbor = false) {
     neighbor
       ? paint({ rim: 0.4, gloss: 0.18 })
       : paint({
-          color: 0xffbe09,
-          rim: 0.48,
-          gloss: 0.23,
+          color: 0xfffefe,
+          rim: 0.27,
+          gloss: 0.078,
+          // Rest-space bands follow the skinned arms and knees at any pace.
           fragment: `
-    outgoingLight.g*=.75+.25*smoothstep(.25,1.,outgoingLight.r);
-    outgoingLight+=vec3(.15,.026,.003)+edge*vec3(.14,.11,.014);
+    float y=pos.y;
+    float x=abs(pos.x);
+    vec3 wool=vec3(1.,.925,.775);
+    vec3 fabric=vec3(.026,.368,.925);
+    if(y>1.265){
+      fabric=vec3(1.,.48,.012);
+      outgoingLight+=vec3(.235,.07,.012);
+    }else if(x>.36 && y>.51){
+      float cuff=y-.27*(x-.56);
+      if(cuff<.861)fabric=vec3(.96,.035,.068);
+      else if(cuff<.946)fabric=wool;
+    }else if(y<.608){
+      fabric=vec3(.048,.087,.195);
+      if(y<.31)fabric=wool;
+      if(y<.236)fabric=vec3(.251,.068,.046);
+      if(y<.054)fabric=vec3(.079,.04,.071);
+    }else if(y<.682){
+      fabric=wool;
+    }else{
+      fabric*=.95+.05*cos(32.*y);
+      if(pos.z>0. && x<.019)fabric=vec3(1.,.705,.14);
+    }
+    outgoingLight*=fabric;
+    outgoingLight+=edge*vec3(.062,.058,.049);
   `,
         }),
   )

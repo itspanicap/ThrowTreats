@@ -1,4 +1,6 @@
+import { chalet, chimneySmoke } from './chalet.js'
 import * as T from 'three'
+import { powder, glow } from './powder.js'
 import { place, chocolate, peppermint, lantern, wreath, stripedPillar, vignette } from './winter.js'
 import {
   Art,
@@ -10,13 +12,12 @@ import {
   sign,
   decal,
   emblem,
-  dollop,
   gold,
   snow,
   navy,
   red,
 } from './art.js'
-import { rand, tint, matte, enamel, disk, sin, cos, TAU } from './mesh.js'
+import { rand, enamel, disk, sin, cos, TAU } from './mesh.js'
 import { stalls, sites, half, end, zones, zoneAt, scoop, tools, canEnter } from './game.js'
 
 function fadeMaterial() {
@@ -25,79 +26,6 @@ function fadeMaterial() {
   mat.customProgramCacheKey = enamel.customProgramCacheKey
   return mat
 }
-function booth(scene, type, c, accent, dark, label, ink) {
-  const { x, z, angle: yaw } = stalls[type]
-  const group = new T.Group(),
-    a = new Art()
-  group.position.set(x, 0, z)
-  group.rotation.y = yaw
-  scene.add(group)
-  const selling = type === 'sell'
-  a.box(0, 0.21, 0, 3.65, 0.42, 2.15, dark, 0.11)
-  for (let i = 0; i < 6; i++) a.box(0, 0.51 + i * 0.33, -0.78, 3.23, 0.315, 0.22, i % 2 ? 0xaf654e : 0xb86d51)
-  for (const d of [-1, 1]) {
-    for (const f of [-1, 1]) a.post(d * 1.52, 0.14, 0.78 * f, 0.151, 2.58, dark)
-    a.post(d * 1.52, 0.27, 0.78, 0.17, 1.84, c)
-    for (let i = 0; i < 5; i++) a.post(d * 1.52, 0.64 + i * 0.36, 0.78, 0.174, 0.17, snow)
-    a.box(d * 1.35, 0.74, 0.1, 0.4, 1, 1.4, c)
-  }
-  a.box(0, 0.74, 0.7, 3.1, 0.96, 0.46, c)
-  a.box(0, 1.19, 0.72, 3.56, 0.2, 0.74, gold)
-  a.box(0, 1.285, 0.93, 3.54, 0.1, 0.38, snow)
-  a.box(0, 0.76, 0.987, 2.7, 0.53, 0.08, dark)
-  for (let j = -1; j <= 1; j++) emblem(a, j * 0.62, 0.765, 1.055, j ? 0.19 : 0.258, gold)
-  a.box(0, 2.535, 0, 3.86, 0.23, 2.17, dark, 0.1)
-  a.box(0, 2.55, 1.33, 3.93, 0.13, 0.24, gold, 0.055)
-  for (let k = -4; k <= 4; k++) {
-    const color = k % 2 ? accent : c
-    a.box(k * 0.43, 2.79, 0.48, 0.435, 0.23, 2.31, color, 0.05, 0.305)
-    a.ball(k * 0.43, 2.39, 1.54, 0.218, color, 0.21, 0.139)
-    a.ball(k * 0.435, 3.08 + rand() * 0.045, 0.07, 0.307, snow, 0.116, 0.235)
-  }
-  a.box(0, 3, -0.51, 3.96, 0.34, 2.01, snow, 0.16, 0.146)
-  a.box(0, 3.56, -0.13, 3.55, 1.04, 0.35, dark, 0.15)
-  a.box(0, 4.12, -0.13, 3.69, 0.19, 0.53, snow, 0.094)
-  for (const side of [-1, 1]) {
-    a.box(side * 1.48, 0.77, 0.974, 0.086, 0.84, 0.086, gold)
-    a.post(side * 1.55, 2.01, 1.29, 0.118, 0.24, 0xffe587)
-    a.post(side * 1.55, 2.24, 1.29, 0.15, 0.09, dark)
-    a.post(side * 1.55, 1.98, 1.29, 0.14, 0.065, dark)
-    a.box(side * 1.59, 1.15, 0, 0.16, 0.125, 1.63, accent)
-  }
-  if (selling) {
-    for (let k = -2; k <= 2; k++)
-      dollop(a, k * 0.464, 1.46, 0.77, 0.237, [0xf7d184, 0xff5788, 0x42ffcb, 0x915133, 0xfff5df][k + 2])
-    for (const d of [-1, 1]) a.box(d * 1.18, 3.16, 0.36, 0.34, 0.32, 0.33, gold)
-  } else if (type === 'shop') {
-    for (let k = -1; k <= 1; k++) {
-      const x = k * 0.79
-      a.line([x - 0.14, 1.33, 0.46], [x + 0.13, 2.18, 0.43], 0.05, 0x69382a)
-      a.box(x + 0.13, 2.13, 0.43, 0.38, 0.14, 0.14, gold, 0.04, 0, 0, -0.25)
-      a.box(x - 0.14, 1.58, 0.67, 0.596, 0.53, 0.18, [0x7693ae, red, 0x9f42ff][k + 1], 0.08, 0, 0, -0.21)
-      a.box(x - 0.18, 1.36, 0.69, 0.614, 0.11, 0.22, snow, 0.05, 0, 0, -0.21)
-    }
-  } else {
-    // The running belt extends out from the stall.
-    for (const d of [-1, 1]) {
-      a.line([0.94 * d, 1.67, 1.18], [0.94 * d, 0.17, 1.96], 0.08, navy)
-      a.line([0.94 * d, 1.39, 1.35], [0.94 * d, 1.17, 2.02], 0.092, gold)
-      a.ball(0.94 * d, 1.17, 2.02, 0.1, navy)
-    }
-    a.box(0, 1.61, 1.14, 2.09, 0.57, 0.19, navy, 0.086, -0.36)
-    a.box(0, 1.61, 1.26, 1.71, 0.37, 0.08, 0x4afafa, 0.04, -0.36)
-    for (let j = 0; j < 6; j++)
-      a.box(-0.6 + j * 0.242, 1.55 + j * 0.018, 1.32, 0.154, 0.066 + j * 0.035, 0.065, 0x0280b1, 0.018)
-  }
-  for (const side of [-1, 1]) {
-    wreath(a, side * 1.42, 2.42, 1.664, 0.423)
-    a.ball(side * 1.46, 4.227, -0.12, 0.256, snow, 0.09, 0.206)
-  }
-  a.attach(group, 0, 0, 0, 0, fadeMaterial())
-  group.userData.occluder = { x, z }
-  if (selling) group.scale.setScalar(0.94)
-  sign(group, label, ink, 3.46, 0, 3.6, 0.24, 0.966)
-}
-
 function pad(scene, type) {
   const { x, z, w, d, angle } = sites[type]
   const group = new T.Group()
@@ -173,27 +101,8 @@ function pad(scene, type) {
   )
 }
 function plaza(scene) {
-  const a = new Art()
-  a.box(0, -0.42, 0, 55, 0.65, 42, 0xb6d9f4, 0)
-  for (let j = -7; j <= 6; j++)
-    for (let k = -11; k <= 11; k++) {
-      const x = k * 1.367 + (j % 2) * 0.6835,
-        z = j * 1.23 + 1.228
-      a.box(
-        x,
-        -0.109,
-        z,
-        1.365,
-        0.217,
-        1.228,
-        tint(Math.abs(x) < 3.46 ? 0xddf3ff : 0xcceaff, 0.935 + 0.062 * rand()),
-        0.066,
-      )
-    }
-  a.attach(scene, 0, 0, 0, 0, matte)
-  booth(scene, 'shop', 0x4256f5, 0x54d9ff, 0x26316e, 'SHOVELS', '#3771ec')
-  booth(scene, 'speed', 0xf22e44, 0xff9842, 0x902437, 'TRAIN', '#ec3d33')
-  booth(scene, 'sell', 0x04aa82, 0x74f4bd, 0x104e63, 'SELL', '#00ac72')
+  chimneySmoke(scene)
+  for (const type of Object.keys(stalls)) chalet(scene, type)
   for (const name of Object.keys(sites)) pad(scene, name)
   const b = new Art()
   // The plaza stays clear between the three stalls. Decorations sit in
@@ -225,54 +134,31 @@ function plaza(scene) {
   const tree = corner.attach(scene, 0, 0, 0, 0, fadeMaterial())
   tree.userData.occluder = { x: -8.63, z: 4.28 }
   fir(b, 12.995, 6.96, 1.101, true)
-  for (let k = 0; k < 150; k++) {
-    const x = rand() * 25 - 12.5,
-      z = rand() * 15 - 7.71,
-      r = 0.016 + 0.045 * rand()
-    b.ball(x, 0.012, z, r, rand() > 0.43 ? 0xffffff : 0xb5d9f9, 0.012, r, 6)
+  for (const d of [-1, 1]) {
+    for (let k = 0; k < 6; k++) {
+      const z = -6.2 + k * 2.62
+      b.ball(d * 12.81, 0.065, z, 0.78 + rand() * 0.49, snow, 0.31 + rand() * 0.36, 1.67)
+    }
+    for (let k = 0; k < 5; k++) fir(b, d * (10.5 + rand() * 5.1), -11 - k * 2.18, 1.38 + rand() * 0.75)
   }
+  lantern(b, -10.38, 3.45)
+  glow(scene, [
+    [-10.38, 1.87, 3.45, 1.74, 0.62],
+    ...[-1, 1].flatMap((d) => [
+      [d * 5.48, 1.87, -7.13, 1.67, 0.52],
+      [d * 4.56, 4.5, -8, 1.35, 0.32],
+      [d * 11.54, 4.83, -6.36, 1.23, 0.39],
+    ]),
+  ])
   b.attach(scene)
   for (const { x, z } of [...Object.values(stalls), { x: -8.26, z: 4.25 }]) {
     disk(scene, x, 0.013, z, 3.55, 2.42, 0.39, 0x344586)
-  }
-  // Inlaid snowflakes in the ice paving
-  for (const [x, z, r] of [
-    [-3.92, 3.14, 1.89],
-    [3.64, -2.34, 1.44],
-    [0.78, 5.89, 1.14],
-    [-3.95, -4.64, 1.09],
-    [1.81, 1.01, 0.61],
-  ]) {
-    decal(
-      scene,
-      r,
-      r,
-      x,
-      0.01,
-      z,
-      (c, w, h) => {
-        c.translate(w / 2, h / 2)
-        c.strokeStyle = '#ffffffb0'
-        c.lineCap = 'round'
-        c.lineWidth = 35
-        for (let i = 0; i < 6; i++) {
-          c.rotate(Math.PI / 3)
-          c.beginPath()
-          c.moveTo(0, 0)
-          c.lineTo(0, 264)
-          c.moveTo(-79, 213)
-          c.lineTo(0, 142)
-          c.lineTo(79, 213)
-          c.stroke()
-        }
-      },
-      -Math.PI / 2,
-    )
   }
 }
 function sides(scene, i) {
   const start = zones[i].start,
     stop = zones[i + 1]?.start ?? end + 7
+  const lights = []
   const sections = Math.ceil((stop - start) / 10),
     length = (stop - start) / sections
   for (let j = 0; j < sections; j++) {
@@ -293,7 +179,7 @@ function sides(scene, i) {
       }
       for (let k = 0; k < 2; k++) {
         const z = -f - length * (0.246 + k * 0.481 + side * 0.059)
-        vignette(a, side, z, i, j * 2 + k, zones[i].color)
+        vignette(a, side, z, i, j * 2 + k, zones[i].color, lights)
       }
       // Leave a gap between the foreground groups and the high treeline.
       const pz = -f - length * (side < 0 ? 0.728 : 0.291)
@@ -303,6 +189,7 @@ function sides(scene, i) {
     const mesh = a.attach(scene)
     mesh.userData.section = -f - length / 2
   }
+  if (lights.length) glow(scene, lights)
 }
 function gate(scene, b, i) {
   const z = -b.start,
@@ -317,6 +204,18 @@ function gate(scene, b, i) {
   }
   wreath(lights, 0, 4.06, z + 0.095, 1.017)
   const cord = lights.attach(scene)
+  glow(
+    cord,
+    [-1, 1].flatMap((side) =>
+      Array.from({ length: 9 }, (_, k) => [
+        (side * 4.57 * k) / 9,
+        3.93 - 0.51 * sin((Math.PI * k) / 9),
+        z,
+        0.694,
+        0.39,
+      ]),
+    ),
+  )
   cord.material = enamel.clone()
   cord.material.transparent = true
   cord.userData.gate = z
@@ -471,11 +370,21 @@ function flakes(scene) {
   }
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.BufferAttribute(p, 3))
+  const dot = document.createElement('canvas')
+  dot.width = dot.height = 32
+  const ctx = dot.getContext('2d'),
+    texture = ctx.createRadialGradient(16, 16, 2, 16, 16, 16)
+  texture.addColorStop(0, 'white')
+  texture.addColorStop(0.52, '#ffffffeb')
+  texture.addColorStop(1, '#ffffff00')
+  ctx.fillStyle = texture
+  ctx.fillRect(0, 0, 32, 32)
   const m = new T.Points(
     g,
     new T.PointsMaterial({
       color: 0xffffff,
-      size: 0.088,
+      size: 0.132,
+      map: new T.CanvasTexture(dot),
       transparent: true,
       opacity: 0.87,
       depthWrite: false,
@@ -494,6 +403,7 @@ function flakes(scene) {
   }
 }
 export function world(scene) {
+  const footprint = powder(scene)
   plaza(scene)
   const guide = decal(
     scene,
@@ -598,6 +508,10 @@ export function world(scene) {
       if (obstructed === m.userData.faded) continue
       m.userData.faded = obstructed
       m.traverse((part) => {
+        if (part.userData.glow) {
+          part.visible = !obstructed
+          return
+        }
         if (!part.isMesh) return
         part.material.transparent = obstructed || !!part.material.map
         part.material.opacity = obstructed ? 0.22 : 1
@@ -608,6 +522,7 @@ export function world(scene) {
     for (const m of cords) {
       m.material.opacity = T.MathUtils.smoothstep(pos.z - m.userData.gate, -1.1, 0.9)
       m.visible = m.material.opacity > 0
+      m.children[0].visible = m.material.opacity > 0.64
     }
     guide.visible = pos.z > -2.8 && !p.roll.some(Boolean)
     guide.position.z = -5.05 + 0.105 * sin(4 * t)
@@ -630,5 +545,5 @@ export function world(scene) {
       c.mesh.rotation.set(-0.35, 0.79 * sin(2 * t + c.phase), 0.12 * sin(t + c.phase))
     }
   }
-  return { road, update, pickups }
+  return { road, update, pickups, footprint }
 }

@@ -43,21 +43,24 @@ renderer.shadowMap.enabled = true
 renderer.shadowMap.type = T.PCFShadowMap
 const scene = new T.Scene(),
   camera = new T.PerspectiveCamera(39, 1, 0.18, 63)
-scene.background = new T.Color(0xbfe7ff)
-scene.fog = new T.Fog(0xb6e3ff, 21, 44)
-const sun = new T.DirectionalLight(0xfff2d5, 1.76)
+scene.background = new T.Color(0xb3b8ed)
+scene.fog = new T.Fog(0xbcc4f4, 21, 44)
+const sun = new T.DirectionalLight(0xffdbad, 1.29)
 sun.castShadow = true
 sun.shadow.mapSize.set(1024, 1024)
 sun.shadow.normalBias = 0.021
 sun.shadow.bias = -0.00022
-sun.shadow.radius = 2.16
+sun.shadow.radius = 3.45
 const trackSun = sunTracker(sun, camera)
 scene.add(
   sun,
   sun.target,
-  new T.HemisphereLight(0xf5f6ff, 0x9cafff, 1.72),
-  new T.DirectionalLight(0xffdbff, 0.39),
+  new T.HemisphereLight(0xa9caff, 0xffb5bc, 1.64),
+  new T.DirectionalLight(0xabaaff, 0.38),
 )
+const rimLight = new T.DirectionalLight(0xffc193, 0.88)
+rimLight.position.set(3, 1.6, -6)
+scene.add(rimLight)
 const key = 'snow-roll-simulator.v1'
 let p,
   dirty = false
@@ -98,9 +101,9 @@ const hero = createHero(bytes),
 scene.add(body)
 const face = new Art()
 for (const d of [-1, 1]) {
-  face.ball(d * 0.135, 0.222, 0.436, 0.043, navy, 0.071, 0.036)
-  face.ball(d * 0.135 - 0.008, 0.244, 0.468, 0.013, 0xffffff)
-  face.ball(d * 0.225, 0.156, 0.394, 0.06, 0xff783c, 0.027, 0.018)
+  face.ball(d * 0.135, 0.217, 0.445, 0.046, navy, 0.069, 0.039)
+  face.ball(d * 0.135 - 0.008, 0.239, 0.481, 0.014, 0xffffff)
+  face.ball(d * 0.225, 0.156, 0.403, 0.06, 0xff6961, 0.027, 0.018)
 }
 face.sweep(
   [
@@ -112,6 +115,13 @@ face.sweep(
   navy,
 )
 face.attach(body.skeleton.bones[2])
+// Snow cuffs sit on the foot joints to retain the soft silhouette when running.
+for (const id of [7, 12]) {
+  const boot = new Art()
+  boot.ball(0, -0.055, 0.065, 0.151, 0x803d28, 0.093, 0.227, 12)
+  boot.post(0, 0.052, 0, 0.151, 0.088, 0xfff5e0, 0.149, 14)
+  boot.attach(body.skeleton.bones[id])
+}
 const scarf = new Art()
 scarf.profile(
   [
@@ -283,6 +293,7 @@ function frame(dt) {
     step = Math.floor(pose.step / Math.PI)
     audio.foot('grass', speed, step % 2 ? 0.16 : -0.16)
     fx.footstep(x, z, false)
+    if (!h) map.footprint(x, z, yaw, step, t)
   }
   const b = tools[p.tool]
   unloading = damp(unloading, elapsed / holdTime, 13, dt)

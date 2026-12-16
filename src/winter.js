@@ -169,7 +169,7 @@ export function lantern(a, x, z, y = 0) {
     g.post(0, 0.14, 0, 0.195, 0.17, gold, 0.145, 8)
     g.post(0, 0.275, 0, 0.098, 1.27, navy, 0.079)
     g.post(0, 1.53, 0, 0.281, 0.13, gold, 0.32, 8)
-    g.post(0, 1.66, 0, 0.228, 0.41, 0xffeb86, 0.286, 8)
+    g.post(0, 1.66, 0, 0.228, 0.41, tint(0xffdd7c, 2.4), 0.286, 8)
     for (const s of [-1, 1])
       for (const t of [-1, 1]) g.line([s * 0.17, 1.62, t * 0.17], [s * 0.21, 2.1, t * 0.21], 0.026, navy, 5)
     g.post(0, 2.07, 0, 0.398, 0.23, navy, 0.13, 8)
@@ -357,7 +357,7 @@ const recipes = [
   ['berry', 'pop', 'cake', 'lamp', 'sundae', 'berry', 'pine', 'pop'],
   ['ice', 'cake', 'pine', 'sundae', 'lamp', 'ice', 'cane', 'cake'],
 ]
-export function vignette(a, side, z, i, k, color) {
+export function vignette(a, side, z, i, k, color, lights = []) {
   const x = side * 5.97,
     theme = recipes[i]
   const item = theme[(k + (side > 0 ? 3 : 0)) % theme.length]
@@ -380,6 +380,7 @@ export function vignette(a, side, z, i, k, color) {
         break
       case 'lamp':
         lantern(g, 0, 0)
+        lights.push([x, 0.54 + 1.87 * size, z, 1.65, 0.6])
         break
       case 'berry':
         berry(g)

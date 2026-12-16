@@ -27,12 +27,12 @@
         overflow: hidden;
         overscroll-behavior: none;
         display: block;
-        background: #abdafe;
+        background: #b3b8ed;
       }
       :root {
         --unit: clamp(31px, min(7vmin, 4.5vmax), 76px);
         --inset: calc(var(--unit) * 0.45);
-        --ink: #192344;
+        --ink: #25315a;
         font:
           900 var(--unit)/1 Montserrat,
           system-ui,
@@ -113,9 +113,6 @@
         outline-offset: 0.065rem;
       }
       .sprite {
-        background-image: var(--sprites);
-        background-size: 400% 400%;
-        background-repeat: no-repeat;
         pointer-events: none;
         width: 1em;
         height: 1em;
@@ -134,8 +131,8 @@
       .tag,
       #hint {
         paint-order: stroke fill;
-        -webkit-text-stroke: 0.145em var(--ink);
-        text-shadow: 0 0.095em 0 var(--ink);
+        -webkit-text-stroke: 0.094em var(--ink);
+        text-shadow: 0 0.058em 0 var(--ink);
         letter-spacing: -0.025em;
       }
       #stats,
@@ -163,7 +160,7 @@
         padding: 0 0.34rem 0 0.99rem;
         margin-left: 0.22rem;
         height: 0.86rem;
-        border: 0.058rem solid var(--ink);
+        border: 0.039rem solid var(--ink);
         border-radius: 1rem;
         background: linear-gradient(#3760a4ee, #233564ee);
         box-shadow:
@@ -192,13 +189,13 @@
       .btn,
       .round,
       #close {
-        background: linear-gradient(#62e6ff 0%, #25aeff 47%, #1584f1 49%, #0070ee 100%);
-        border: 0.064rem solid var(--ink);
+        background: linear-gradient(#68ebff, #32b4fc 62%, #1684eb);
+        border: 0.039rem solid var(--ink);
         border-radius: 0.28rem;
         box-shadow:
           inset 0 0.071rem #ffffff80,
           inset 0 -0.074rem #0d145836,
-          0 0.067rem var(--ink);
+          0 0.046rem var(--ink);
         position: relative;
       }
       .round {
@@ -215,7 +212,7 @@
         font-size: 0.302rem;
       }
       #quests {
-        background: linear-gradient(#ff92fd, #c546fc 50%, #9e31e8 51%, #762cc8);
+        background: linear-gradient(#ff9fe9, #d45df0 60%, #9c3adb);
       }
       #badge {
         position: absolute;
@@ -248,7 +245,7 @@
         left: var(--left);
       }
       #tool {
-        border: 0.068rem solid var(--ink);
+        border: 0.039rem solid var(--ink);
         width: 1.67rem;
         height: 1.62rem;
         border-radius: 0.35rem;
@@ -287,7 +284,7 @@
       #hold {
         width: 5.41rem;
         height: 0.737rem;
-        border: 0.067rem solid var(--ink);
+        border: 0.039rem solid var(--ink);
         border-radius: 1rem;
         background: linear-gradient(#1d305b, #425787);
         box-shadow:
@@ -310,7 +307,7 @@
       #bar {
         position: absolute;
         inset: 0;
-        background: linear-gradient(#78ffee, #18e1f6 45%, #01a2ff 50%);
+        background: linear-gradient(#7afff0, #0db3ff);
         border-radius: 1rem;
         transform-origin: left;
         transition: width 0.12s;
@@ -326,7 +323,7 @@
         height: 1.33rem;
         min-width: 3.49rem;
         border-radius: 0.38rem;
-        background: linear-gradient(#fff75d, #ffcc12 46%, #ffae0a 48%, #ff870b);
+        background: linear-gradient(#ffec69, #ffbb28 68%, #ff9723);
         padding: 0 0.26rem 0 0.09rem;
         gap: 0.085rem;
       }
@@ -406,7 +403,7 @@
         display: flex;
         align-items: center;
         border-radius: 0.295rem;
-        border: 0.061rem solid var(--ink);
+        border: 0.039rem solid var(--ink);
         background: #263362f0;
       }
       #hold {
@@ -462,7 +459,7 @@
         max-height: 91%;
         display: flex;
         flex-direction: column;
-        border: 0.092rem solid var(--ink);
+        border: 0.039rem solid var(--ink);
         border-radius: 0.55rem;
         background: #d8f2ff;
         box-shadow:
