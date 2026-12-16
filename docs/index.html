@@ -32,9 +32,9 @@
       :root {
         --unit: clamp(31px, min(7vmin, 4.5vmax), 76px);
         --inset: calc(var(--unit) * 0.45);
-        --ink: #25315a;
+        --ink: #282446;
         font:
-          900 var(--unit)/1 Montserrat,
+          700 var(--unit)/1 Fredoka,
           system-ui,
           sans-serif;
       }
@@ -113,6 +113,8 @@
         outline-offset: 0.065rem;
       }
       .sprite {
+        background: var(--sheet) no-repeat;
+        background-size: 400% 400%;
         pointer-events: none;
         width: 1em;
         height: 1em;
@@ -122,6 +124,8 @@
       }
       .outline,
       .btn,
+      #power div,
+      #gain,
       .stat,
       .round span,
       #message,
@@ -131,9 +135,15 @@
       .tag,
       #hint {
         paint-order: stroke fill;
-        -webkit-text-stroke: 0.094em var(--ink);
-        text-shadow: 0 0.058em 0 var(--ink);
-        letter-spacing: -0.025em;
+        text-shadow:
+          0.075em 0 var(--ink),
+          -0.075em 0 var(--ink),
+          0 -0.075em var(--ink),
+          0 0.095em var(--ink),
+          0.055em -0.055em var(--ink),
+          -0.055em -0.055em var(--ink),
+          0.055em 0.063em var(--ink),
+          -0.055em 0.063em var(--ink);
       }
       #stats,
       #nav,
@@ -155,16 +165,16 @@
       .stat {
         display: flex;
         align-items: center;
-        font-size: 0.52rem;
-        min-width: 2.75rem;
+        font-size: 0.59rem;
+        min-width: 3.04rem;
         padding: 0 0.34rem 0 0.99rem;
         margin-left: 0.22rem;
-        height: 0.86rem;
+        height: 0.94rem;
         border: 0.039rem solid var(--ink);
         border-radius: 1rem;
-        background: linear-gradient(#3760a4ee, #233564ee);
+        background: #262445e0;
         box-shadow:
-          inset 0 0.05rem #ffffff4f,
+          inset 0 0.04rem #ffffff3b,
           0 0.055rem #1418446e;
         position: relative;
       }
@@ -199,20 +209,22 @@
         position: relative;
       }
       .round {
-        width: 1.18rem;
-        height: 1.14rem;
+        width: 1.56rem;
+        height: 1.62rem;
+        border: 0;
+        box-shadow: none;
+        background: none;
       }
       .round .sprite {
-        width: 1rem;
-        height: 1rem;
+        width: 1.41rem;
+        height: 1.41rem;
+        filter: drop-shadow(0 0.055rem 0.02rem #30224755);
+        transform: translateY(-0.16rem);
       }
       .round span {
         position: absolute;
-        top: 89%;
-        font-size: 0.302rem;
-      }
-      #quests {
-        background: linear-gradient(#ff9fe9, #d45df0 60%, #9c3adb);
+        bottom: -0.068rem;
+        font-size: 0.438rem;
       }
       #badge {
         position: absolute;
@@ -227,14 +239,17 @@
       }
       #mute,
       #fullscreen {
-        height: 0.93rem;
-        width: 0.94rem;
+        height: 1.19rem;
+        width: 1.19rem;
+        background: #272447ba;
+        border: 0.042rem solid #fff9;
         border-radius: 50%;
       }
       #mute .sprite,
       #fullscreen .sprite {
-        width: 0.725rem;
-        height: 0.725rem;
+        width: 0.819rem;
+        height: 0.819rem;
+        transform: none;
       }
       #mute[aria-pressed='true'] .sound,
       #mute:not([aria-pressed='true']) .muted {
@@ -246,8 +261,8 @@
       }
       #tool {
         border: 0.039rem solid var(--ink);
-        width: 1.67rem;
-        height: 1.62rem;
+        width: 1.95rem;
+        height: 1.89rem;
         border-radius: 0.35rem;
         background: linear-gradient(145deg, #fff, #98d7ff);
         box-shadow:
@@ -256,15 +271,15 @@
         position: relative;
       }
       #tool .sprite {
-        width: 1.44rem;
-        height: 1.44rem;
+        width: 1.64rem;
+        height: 1.64rem;
         transform: translateY(-0.065rem);
       }
       #tool span {
         position: absolute;
         bottom: -0.135rem;
         background: var(--rarity);
-        font-size: 0.244rem;
+        font-size: 0.32rem;
         line-height: 0.4rem;
         border: 0.044rem solid var(--ink);
         border-radius: 0.14rem;
@@ -282,11 +297,11 @@
       }
       #meter,
       #hold {
-        width: 5.41rem;
-        height: 0.737rem;
+        width: 5.82rem;
+        height: 0.87rem;
         border: 0.039rem solid var(--ink);
         border-radius: 1rem;
-        background: linear-gradient(#1d305b, #425787);
+        background: #252442e6;
         box-shadow:
           inset 0 0.078rem #13204585,
           0 0.043rem #ffffffa1;
@@ -300,8 +315,8 @@
         top: 50%;
         transform: translateY(-50%);
         left: -0.419rem;
-        width: 1.15rem;
-        height: 1.15rem;
+        width: 1.32rem;
+        height: 1.32rem;
       }
       #fill,
       #bar {
@@ -315,30 +330,34 @@
       #load,
       #selling {
         position: relative;
-        font-size: 0.415rem;
+        font-size: 0.49rem;
       }
       #power {
         right: var(--right);
         bottom: var(--bottom);
-        height: 1.33rem;
-        min-width: 3.49rem;
-        border-radius: 0.38rem;
-        background: linear-gradient(#ffec69, #ffbb28 68%, #ff9723);
+        height: 1.65rem;
+        min-width: 3.98rem;
+        background: linear-gradient(#ff7661, #fc3648 72%);
+        box-shadow:
+          inset 0 0.072rem #ffb699,
+          inset 0 -0.11rem #cb2041,
+          0 0.07rem var(--ink);
+        border-radius: 0.54rem;
         padding: 0 0.26rem 0 0.09rem;
         gap: 0.085rem;
       }
       #power .sprite {
-        width: 1.23rem;
-        height: 1.23rem;
+        width: 1.41rem;
+        height: 1.41rem;
         transform: rotate(-10deg);
       }
       #power div {
         display: grid;
         gap: 0.057rem;
-        font-size: 0.475rem;
+        font-size: 0.61rem;
       }
       #gain {
-        font-size: 0.285rem;
+        font-size: 0.35rem;
         color: #fffddd;
       }
       #message,
@@ -382,16 +401,16 @@
         color: #fff875;
       }
       #hint {
-        font-size: 0.376rem;
-        bottom: calc(var(--bottom) + 1.03rem);
+        font-size: 0.41rem;
+        bottom: calc(var(--bottom) + 1.21rem);
       }
       #back,
       #offer {
-        font-size: 0.37rem;
-        min-height: 0.826rem;
+        font-size: 0.45rem;
+        min-height: 1.13rem;
         gap: 0.11rem;
         padding: 0.09rem 0.28rem;
-        background: linear-gradient(#89ff69, #35df61 49%, #18bd61 50%);
+        background: linear-gradient(#58e6a8, #0bb992);
         white-space: nowrap;
       }
       #back .sprite,
@@ -461,7 +480,7 @@
         flex-direction: column;
         border: 0.039rem solid var(--ink);
         border-radius: 0.55rem;
-        background: #d8f2ff;
+        background: #fff4dc;
         box-shadow:
           inset 0 0 0 0.08rem white,
           0 0.12rem var(--ink);
@@ -475,7 +494,7 @@
         }
       }
       .panel header {
-        background: linear-gradient(#48d7ff, #0784f1);
+        background: linear-gradient(#fa6561, #df3345);
         margin: -0.26rem -0.26rem 0.14rem;
         border-radius: 0.43rem 0.43rem 0.19rem 0.19rem;
         border-bottom: 0.071rem solid var(--ink);
@@ -486,7 +505,7 @@
       }
       h2 {
         color: white;
-        font-size: 0.57rem;
+        font-size: 0.64rem;
         margin: 0;
         flex: 1;
       }
@@ -502,10 +521,10 @@
         height: 0.54rem;
       }
       #close {
-        width: 0.79rem;
-        height: 0.79rem;
+        width: 1.08rem;
+        height: 1.08rem;
         color: white;
-        font-size: 0.625rem;
+        font-size: 0.754rem;
         line-height: 1;
         background: linear-gradient(#ff6871, #f32143);
       }
@@ -524,7 +543,7 @@
         display: flex;
         align-items: center;
         background: white;
-        border: 0.051rem solid #9cc2e5;
+        border: 0.036rem solid #e6cba9;
         border-radius: 0.29rem;
         gap: 0.23rem;
         padding: 0.16rem 0.22rem;
@@ -552,12 +571,12 @@
         flex: 1;
         display: grid;
         gap: 0.096rem;
-        font-size: 0.407rem;
+        font-size: 0.46rem;
         letter-spacing: -0.025em;
       }
       .desc small,
       #note {
-        font-size: 0.268rem;
+        font-size: 0.308rem;
         line-height: 1.28;
         color: #3c5379;
         font-weight: 800;
@@ -571,7 +590,7 @@
         text-transform: uppercase;
         background: var(--rarity);
         padding: 0.053rem 0.114rem;
-        font-size: 0.212rem;
+        font-size: 0.265rem;
         border-radius: 0.092rem;
         width: fit-content;
         letter-spacing: 0.01em;
@@ -579,11 +598,11 @@
       .row button {
         color: white;
         min-width: 2.37rem;
-        min-height: 0.88rem;
-        font-size: 0.362rem;
+        min-height: 1.14rem;
+        font-size: 0.412rem;
         gap: 0.061rem;
         padding: 0.09rem 0.14rem;
-        background: linear-gradient(#86ff66, #20c964);
+        background: linear-gradient(#55e5a2, #08a889);
       }
       .row button .sprite {
         width: 0.526rem;
@@ -606,7 +625,7 @@
           padding: 0.17rem;
         }
         .row button {
-          font-size: 0.329rem;
+          font-size: 0.39rem;
         }
       }
       @media (max-aspect-ratio: 1/1) {
@@ -639,7 +658,7 @@
         }
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-DB2ZTx4X.js"></script>
+    <script type="module" crossorigin src="./assets/index-g4eMFYOo.js"></script>
   </head>
   <body>
     <main>

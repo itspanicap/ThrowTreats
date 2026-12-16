@@ -4,7 +4,7 @@
 
 Push a shovel through three snowy ice cream valleys. Roll the ice cream up, sell it in Frosty Plaza, and buy better equipment. A temporary banner identifies each area when you enter it. The game runs in a WebGL 2 browser and uses Three.js. It keeps the character rig, animated Santa hat, sound synthesis, dynamic joystick and portal support from Throw Treats.
 
-![Snow-covered Frosty Plaza with the shovel shop, training cabin and ice cream stand](https://raw.githubusercontent.com/itspanicap/ThrowTreats/main/Frosty-Plaza.jpg)
+![Snow-covered Frosty Plaza with the shovel shop, outdoor treadmill and ice cream stand](https://raw.githubusercontent.com/itspanicap/ThrowTreats/main/Frosty-Plaza.jpg)
 
 ## Play
 
@@ -15,8 +15,8 @@ Open **SnowRoll.html** in the source ZIP, or extract **docs/downloads/offline.zi
 | Drag, WASD or arrows | Walk and scoop automatically |
 | Tap the field, Train or Space | Add strength. A second finger works while steering |
 | SHOVELS pad or shovel button | Buy and equip shovels |
-| TRAIN treadmill | Buy speed. Every second level also improves strength per tap |
-| Return to sell or R | Return just outside the white SELL pad |
+| SPEED treadmill | Buy speed. Every second level also improves strength per tap |
+| Return to sell or R | Return just outside the coin zone at SELL |
 | Stand on SELL for 1.15 seconds | Sell the roll. Leaving early cancels the sale |
 | Map | Travel to the plaza or a previously reached area |
 | Quests or Q | See the current order and claim milestone rewards |
@@ -72,8 +72,8 @@ The publish-build command only builds files. The two portal builds need separate
 - **src/game.js** holds prices, unlock rules, movement bounds, shop transactions, combo timers, orders and save migration.
 - **src/world.js** builds the plaza, gates, pickups and deformable track. Each terrain section has its own topping pattern and scenery.
 - **src/art.js** builds the signs, shovels, spinning rolls and trees. **src/winter.js** builds snow-capped chocolate walls and groups the seasonal decorations along the track.
-- **src/chalet.js** builds three wooden shops, their snowman vendors and displays, and animates the chimney smoke. **src/powder.js** handles snowdrifts, footprints, window glow and lantern light.
-- **src/icons.js** draws 16 inline SVG icons for the HUD, shops, map and orders.
+- **src/chalet.js** builds two wooden shops and an open training station, their snowman vendors and displays, and animates the chimney smoke. **src/powder.js** handles snowdrifts, footprints, window glow and lantern light.
+- **src/icons.js** selects 16 generated icons from **src/hud.webp**. **src/zones.js** draws the three flat zones with animated dashed borders.
 - **src/main.js** runs the simulation, camera, input, local saves and effects. Development builds expose window.debugGame for local testing.
 - **src/hud.js** and **index.html** define the English interface and menus. **src/display.js** and **src/controls.js** handle landscape touch input.
 - **src/hero.js**, **src/hat.js**, **src/mesh.js** and **src/body.bin** supply the animated character and materials. The original optional asset and physics modules remain available for future work.

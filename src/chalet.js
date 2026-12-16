@@ -13,7 +13,7 @@ const windowLight = new T.Color(3.64, 1.21, 0.235),
   bulb = new T.Color(5, 2.84, 0.86)
 const designs = {
   shop: [0x277ce6, 0x123e8c, 0x49dcff, 'SHOVELS', '#227fdc'],
-  speed: [0xfa493b, 0xa3263c, 0xffac32, 'TRAIN', '#e9463a'],
+  speed: [0xfa493b, 0xa3263c, 0xffac32, 'SPEED', '#e9463a'],
   sell: [0x02b780, 0x08615b, 0x76f6af, 'SELL', '#029d79'],
 }
 function roof(a, paint, shadow, lights) {
@@ -109,40 +109,72 @@ function wares(a, type, c) {
       dollop(a, x, 1.681, 1.252, 0.237, [0xff5990, 0xfff9eb, 0x32efc9][k])
       a.ball(x + 0.051, 1.89, 1.28, 0.079, red)
     }
-  } else {
-    // A dumbbell rack and speed console, with handles extending to the belt.
-    for (let j = 0; j < 2; j++) {
-      const y = 1.49 + j * 0.458
-      a.line([-0.076, y, 1.13], [1.09, y, 1.13], 0.07, 0xc5e4eb)
-      for (const d of [-1, 1]) {
-        const x = 0.51 + 0.385 * d
-        a.line([x - 0.095, y, 1.13], [x + 0.095, y, 1.13], 0.212, j ? 0x4e3f86 : 0xf63853, 12)
-        a.line([x - 0.048, y, 1.13], [x + 0.048, y, 1.13], 0.22, j ? 0x8381ea : 0xff982a, 12)
-      }
-    }
-    for (const d of [-1, 1]) {
-      a.line([0.96 * d, 1.089, 1.56], [0.96 * d, 0.159, 2.04], 0.074, navy)
-      a.line([0.96 * d, 1.089, 1.56], [0.96 * d, 0.717, 2.21], 0.081, gold)
-      a.ball(0.96 * d, 0.717, 2.21, 0.088, navy)
-    }
-    a.box(0, 1.064, 1.59, 2.1, 0.354, 0.204, navy, 0.067, -0.401)
-    a.box(0, 1.089, 1.699, 1.615, 0.219, 0.066, 0x126086, 0.031, -0.401)
-    for (let j = 0; j < 8; j++)
-      a.box(
-        -0.65 + j * 0.184,
-        1.04 + 0.0095 * j,
-        1.741,
-        0.123,
-        0.055 + 0.017 * j,
-        0.065,
-        tint(0x27ffed, 2),
-        0,
-        -0.401,
-      )
   }
 }
 
+function speedStation() {
+  const a = new Art(),
+    lights = []
+  for (const d of [-1, 1]) {
+    const x = d * 1.64
+    a.post(x, 0, -0.6, 0.133, 3.25, red)
+    for (let k = 0; k < 6; k++) a.post(x, k * 0.445 + 0.23, -0.6, 0.138, 0.19, snow)
+    a.ball(x, 3.318, -0.6, 0.188, gold)
+    a.ball(x, 0, -0.6, 0.67, snow, 0.32, 0.64)
+    a.post(x, 1.856, -0.59, 0.205, 0.404, bulb)
+    a.post(x, 2.22, -0.59, 0.273, 0.126, oak, 0.086)
+    lights.push([x, 2.04, -0.52, 1.44, 0.58])
+    // Training belt and runners stay behind the interaction zone.
+    a.box(0.956 * d, 0.221, 0.079, 0.237, 0.401, 2.316, red, 0.105)
+    a.box(0.956 * d, 0.412, 0.079, 0.152, 0.042, 2.112, vanilla)
+    a.line([0.96 * d, 0.27, -0.119], [0.96 * d, 1.42, -0.468], 0.086, navy)
+    a.line([0.96 * d, 1.42, -0.468], [0.96 * d, 1.21, 0.442], 0.091, red)
+    a.ball(0.96 * d, 1.21, 0.442, 0.095, gold)
+    for (let j = 0; j < 2; j++) {
+      const y = 0.29 + j * 0.484
+      for (const side of [-1, 1])
+        a.line(
+          [x + side * 0.19 - 0.1, y, 0.776],
+          [x + side * 0.19 + 0.1, y, 0.776],
+          0.235,
+          j ? 0xe93155 : navy,
+          12,
+        )
+      a.line([x - 0.33, y, 0.776], [x + 0.33, y, 0.776], 0.08, 0x93ccee)
+    }
+  }
+  a.box(0, 0.178, 0.079, 1.839, 0.318, 2.248, navy, 0.122)
+  for (let j = 0; j < 12; j++) a.box(0, 0.337, 1.045 - j * 0.175, 1.628, 0.023, 0.138, 0x48516a)
+  for (const d of [-1, 1])
+    for (const z of [0.42, 0.83]) a.box(0.175 * d, 0.362, z, 0.411, 0.033, 0.112, gold, 0.01, 0, -d * 0.52)
+  a.box(0, 1.43, -0.458, 2.19, 0.566, 0.247, navy, 0.108, -0.423)
+  a.box(0, 1.46, -0.318, 1.81, 0.344, 0.077, 0x123953, 0.03, -0.423)
+  for (let k = 0; k < 9; k++)
+    a.box(
+      -0.68 + k * 0.17,
+      1.409 + k * 0.009,
+      -0.269,
+      0.116,
+      0.087 + k * 0.02,
+      0.045,
+      tint(0x26ffea, 2),
+      0,
+      -0.423,
+    )
+  a.box(0, 2.747, -0.57, 3.519, 0.919, 0.433, oak, 0.119)
+  a.box(0, 3.21, -0.57, 3.588, 0.261, 0.68, snow, 0.12)
+  for (let j = -5; j <= 5; j++) {
+    const x = j * 0.264,
+      y = 3.459 + 0.24 * cos(j * 0.392)
+    a.ball(x, y, -0.442, 0.082, j % 2 ? gold : bulb)
+    lights.push([x, y, -0.442, 0.471, 0.241])
+    if (j > -5) a.line([x - 0.264, 3.459 + 0.24 * cos((j - 1) * 0.392), -0.442], [x, y, -0.442], 0.024, navy)
+  }
+  return { a, lights }
+}
+
 export function buildChalet(type) {
+  if (type === 'speed') return speedStation()
   const [c, dark, accent] = designs[type]
   const a = new Art(),
     lights = []
@@ -210,7 +242,7 @@ export function chalet(scene, type) {
   group.rotation.y = angle
   group.userData.occluder = { x, z }
   const [, , , name, ink] = designs[type]
-  sign(group, name, ink, 3.212, 0, 2.738, 1.522, 0.767, -0.176)
+  sign(group, name, ink, 3.212, 0, 2.738, type === 'speed' ? -0.228 : 1.522, 0.767, -0.176)
   if (type === 'sell') group.scale.setScalar(0.937)
   scene.add(group)
 }
@@ -223,6 +255,7 @@ export function chimneySmoke(scene) {
     centers = [],
     indices = []
   for (const [type, stall] of Object.entries(stalls)) {
+    if (type === 'speed') continue
     const { x, z, angle } = stall,
       s = type === 'sell' ? 0.937 : 1
     const cx = x + s * (1.387 * cos(angle) - 0.634 * sin(angle)),

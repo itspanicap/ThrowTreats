@@ -4,7 +4,7 @@ import { Art, red } from '../src/art.js'
 import { Scene } from 'three'
 import { buildChalet } from '../src/chalet.js'
 import { powder } from '../src/powder.js'
-import { icon } from '../src/icons.js'
+import { icon, cell } from '../src/icons.js'
 import { zones, move, profile, stalls } from '../src/game.js'
 import { chocolate, stripedPillar, vignette, wreath } from '../src/winter.js'
 
@@ -84,13 +84,14 @@ test('drifts skirt the walking surface and old footsteps are recycled', () => {
   assert.ok(prints.instanceMatrix.array.every(Number.isFinite))
 })
 
-test('all HUD actions, tools and flavours have distinct inline vector icons', () => {
+test('all HUD actions, tools and flavours have distinct raster sprite cells', () => {
   const names = ['coin', 'muscle', 'map', 'gift', 'boot', 'home', 'sound', 'muted', 'full', 'close']
   for (let i = 0; i < 3; i++) names.push('roll' + i, 'tool' + i)
   const symbols = names.map(icon)
   assert.equal(new Set(symbols).size, names.length)
-  for (const symbol of symbols) {
-    assert.match(symbol, /^<svg .*viewBox="0 0 64 64"/)
-    assert.doesNotMatch(symbol, /undefined|<image|data:/)
-  }
+  assert.deepEqual(
+    names.map(cell).sort((a, b) => a - b),
+    Array.from({ length: 16 }, (_, i) => i),
+  )
+  for (const symbol of symbols) assert.match(symbol, /background-position:/)
 })

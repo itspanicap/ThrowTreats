@@ -1,3 +1,4 @@
+import { pads } from './zones.js'
 import { chalet, chimneySmoke } from './chalet.js'
 import * as T from 'three'
 import { powder, glow } from './powder.js'
@@ -18,7 +19,7 @@ import {
   red,
 } from './art.js'
 import { rand, enamel, disk, sin, cos, TAU } from './mesh.js'
-import { stalls, sites, half, end, zones, zoneAt, scoop, tools, canEnter } from './game.js'
+import { stalls, half, end, zones, zoneAt, scoop, tools, canEnter } from './game.js'
 
 function fadeMaterial() {
   const mat = enamel.clone()
@@ -26,84 +27,10 @@ function fadeMaterial() {
   mat.customProgramCacheKey = enamel.customProgramCacheKey
   return mat
 }
-function pad(scene, type) {
-  const { x, z, w, d, angle } = sites[type]
-  const group = new T.Group()
-  group.position.set(x, 0, z)
-  group.rotation.y = angle
-  scene.add(group)
-  const a = new Art()
-  // Thin frosted-glass edge, with the same white top on all three pads.
-  a.box(0, 0.037, 0, w + 0.072, 0.102, d + 0.072, 0x80b2d2, 0.041)
-  a.box(0, 0.086, 0, w, 0.082, d, 0xfcffff, 0.035)
-  if (type === 'speed') {
-    for (const side of [-1, 1]) {
-      a.box(1.01 * side, 0.147, 0, 0.095, 0.072, d - 0.36, 0xb2c7e0, 0.032)
-      a.box(1.01 * side, 0.17, 0.873, 0.107, 0.053, 0.22, navy, 0.022)
-    }
-    for (let i = 0; i < 10; i++) a.box(0, 0.131, -0.938 + 0.2 * i, 1.9, 0.009, 0.023, 0xbad5e4, 0)
-  }
-  a.attach(group)
-  decal(
-    group,
-    w,
-    d,
-    0,
-    0.152,
-    0,
-    (c, W, H) => {
-      c.lineCap = 'round'
-      c.lineJoin = 'round'
-      c.fillStyle = '#d0ebff'
-      c.beginPath()
-      c.roundRect(12, 12, W - 24, H - 24, 39)
-      c.fill()
-      c.fillStyle = '#ffffff'
-      c.beginPath()
-      c.roundRect(36, 36, W - 72, H - 72, 29)
-      c.fill()
-      c.strokeStyle = '#8fb7d9'
-      c.lineWidth = 6
-      c.setLineDash([24, 15])
-      c.beginPath()
-      c.roundRect(23, 23, W - 46, H - 46, 34)
-      c.stroke()
-      c.setLineDash([])
-      if (type === 'sell') {
-        c.font = '900 148px Montserrat, sans-serif'
-        c.textAlign = 'center'
-        c.textBaseline = 'middle'
-        c.strokeStyle = '#29466b'
-        c.lineWidth = 17
-        c.strokeText('SELL', W * 0.5, H * 0.535)
-        c.strokeText('SELL', W * 0.5, H * 0.51)
-        c.fillText('SELL', W * 0.5, H * 0.51)
-      } else {
-        if (type === 'speed') {
-          c.fillStyle = '#d6e4f4'
-          for (let i = 0; i < 10; i++) c.fillRect(W * 0.25, H * 0.164 + i * H * 0.073, W * 0.5, 3)
-        }
-        for (let k = 0; k < 2; k++) {
-          c.beginPath()
-          c.moveTo(W / 2 - 88, H * 0.48 + k * 87)
-          c.lineTo(W / 2, H * 0.337 + k * 87)
-          c.lineTo(W / 2 + 88, H * 0.48 + k * 87)
-          c.lineWidth = 45
-          c.strokeStyle = '#53789e'
-          c.stroke()
-          c.lineWidth = 27
-          c.strokeStyle = '#fff'
-          c.stroke()
-        }
-      }
-    },
-    -Math.PI / 2,
-  )
-}
 function plaza(scene) {
   chimneySmoke(scene)
   for (const type of Object.keys(stalls)) chalet(scene, type)
-  for (const name of Object.keys(sites)) pad(scene, name)
+  pads(scene)
   const b = new Art()
   // The plaza stays clear between the three stalls. Decorations sit in
   // compact groups around the perimeter, leaving space to turn a full roll.

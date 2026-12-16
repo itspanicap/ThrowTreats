@@ -1,3 +1,5 @@
+import sheet from './hud.webp?inline'
+import rounded from '@fontsource/fredoka/files/fredoka-latin-700-normal.woff2?inline'
 import latin from '@fontsource/montserrat/files/montserrat-latin-900-normal.woff2?inline'
 import { icon, icons } from './icons.js'
 import {
@@ -35,8 +37,11 @@ const price = (n) => icon('coin') + fmt(n)
 export function hud(p, canvas, actions) {
   const font = new FontFace('Montserrat', 'url(' + latin + ')', { weight: '900' })
   document.fonts.add(font)
+  const display = new FontFace('Fredoka', 'url(' + rounded + ')', { weight: '700' })
+  document.fonts.add(display)
+  display.load().catch(console.warn)
   font.load().catch(console.warn)
-  icons()
+  icons(sheet)
   let modal = '',
     timer,
     lastFocus
@@ -305,7 +310,7 @@ export function hud(p, canvas, actions) {
     $('hint').hidden = !tip
     if (tip) {
       label('hint', tip)
-      $('hint').style.bottom = near || n ? 'calc(var(--bottom) + 2.34rem)' : ''
+      $('hint').style.bottom = near || n ? 'calc(var(--bottom) + 2.61rem)' : ''
     }
   }
   return {

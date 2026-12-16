@@ -4,8 +4,8 @@ Open **SnowRoll.html** in a browser with WebGL 2. In the repository the same sta
 
 1. Drag toward the yellow arrows or press W. Walk through the vanilla ice cream to build your roll.
 2. Tap the screen or press Space to get stronger.
-3. Use **Return to sell**, then move onto the white SELL pad. Stay until the bar fills.
-4. Visit **TRAIN** to buy speed or **SHOVELS** to buy a new shovel.
+3. Use **Return to sell**, then move onto the coin zone at SELL. Stay until the bar fills.
+4. Visit **SPEED** to buy speed or **SHOVELS** to buy a new shovel.
 5. Open **Quests** for rewards and **Map** for travel and area requirements.
 
 For source changes, install Node.js 24 and run the following in the project directory.

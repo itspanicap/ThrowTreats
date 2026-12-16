@@ -10,7 +10,7 @@ import { platform } from './platform.js'
 import { setupDisplay, viewport } from './display.js'
 import { hud } from './hud.js'
 import { world } from './world.js'
-import { Art, shovel, roll, navy, red } from './art.js'
+import { Art, shovel, roll, red } from './art.js'
 import {
   coinRun,
   tools,
@@ -99,22 +99,6 @@ const bytes = Uint8Array.from(atob(binary.split(',')[1]), (s) => s.charCodeAt(0)
 const hero = createHero(bytes),
   body = hero.body
 scene.add(body)
-const face = new Art()
-for (const d of [-1, 1]) {
-  face.ball(d * 0.135, 0.217, 0.445, 0.046, navy, 0.069, 0.039)
-  face.ball(d * 0.135 - 0.008, 0.239, 0.481, 0.014, 0xffffff)
-  face.ball(d * 0.225, 0.156, 0.403, 0.06, 0xff6961, 0.027, 0.018)
-}
-face.sweep(
-  [
-    [-0.073, 0.148, 0.435, 0.014],
-    [0, 0.114, 0.436, 0.016],
-    [0.073, 0.148, 0.435, 0.014],
-  ],
-  7,
-  navy,
-)
-face.attach(body.skeleton.bones[2])
 // Snow cuffs sit on the foot joints to retain the soft silhouette when running.
 for (const id of [7, 12]) {
   const boot = new Art()
@@ -282,7 +266,7 @@ function frame(dt) {
     map.road.update(t, true)
   }
   map.update(p, pos, t, dt, collect)
-  const h = i >= 0 ? 0.074 : shop || inside(pos, sites.sell) ? 0.14 : 0
+  const h = i >= 0 ? 0.074 : 0
   body.position.set(x, h + kick * 0.091, z)
   body.rotation.y = yaw
   shadow.position.set(x, i >= 0 ? 0.294 : h + 0.018, z)
