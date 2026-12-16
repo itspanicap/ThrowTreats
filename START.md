@@ -1,24 +1,18 @@
-# Как начать новую игру
+# Snow Roll Simulator
 
-Для быстрой проверки откройте **ThrowTreats.html** в браузере с WebGL 2. Это готовая офлайн-версия на момент упаковки.
+Open **SnowRoll.html** in a browser with WebGL 2. In the repository the same standalone file is in **docs/downloads**.
 
-Для редактирования установите Node.js 24, откройте терминал в папке с package.json и выполните
+1. Drag toward the yellow arrows or press W. Walk through the vanilla ice cream to build your roll.
+2. Tap the screen or press Space to get stronger.
+3. Use **Return to sell**, then move onto the green rectangle. Stay until the bar fills.
+4. Visit **TRAIN** to buy speed or **SHOVELS** to buy a new shovel.
+5. Open **Quests** for rewards and **Map** for travel and area requirements.
+
+For source changes, install Node.js 24 and run the following in the project directory.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Откройте адрес, который напечатает Vite. Исходная страница — index.html. Изменения в ней и в src/ видны на локальном сервере. Готовый ThrowTreats.html вручную редактировать не нужно.
-
-## Что менять
-
-- В src/main.js находятся игровой цикл, камера, движение и логика доставки.
-- В src/gifts.js и src/scenery.js находятся подарки и окружение.
-- В src/hud.js и index.html находятся интерфейс, цели и анимации. Атлас иконок — src/hud.webp.
-- В src/display.js замените itspanicap.github.io на свой домен Pages, если хотите автоматический полноэкранный режим.
-- В package.json и index.html задайте название новой игры.
-
-Запустите npm test для проверки и npm run publish-build для сборки. В docs/downloads/ появятся новые архивы для офлайн-запуска, порталов и следующего проекта. Сборка сама ничего не публикует. Для новой игры используйте собственный репозиторий. Ссылки в README.md и сценарий deploy относятся к исходной игре и её схеме веток.
-
-В новом чате приложите весь ZIP и опишите, какую игру хотите сделать и какие части шаблона сохранить.
+See README.md for balance details, project files and packaging commands.

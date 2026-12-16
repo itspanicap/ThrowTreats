@@ -62,7 +62,7 @@ export function sound(canvas) {
   function sync() {
     const on = enabled && !muted
     button.setAttribute('aria-pressed', String(!on))
-    button.setAttribute('aria-label', on ? 'Выключить звук' : 'Включить звук')
+    button.setAttribute('aria-label', on ? 'Mute sound' : 'Enable sound')
     button.disabled = !enabled
     if (!master) return
     master.gain.setTargetAtTime(on ? 0.76 : 0, context.currentTime, 0.012)
@@ -84,7 +84,7 @@ export function sound(canvas) {
       muted = !muted
       sync()
     }
-    if (/^(Key[WASDM]|Arrow)/.test(e.code)) unlock()
+    if (/^(Key[WASDM]|Space|Arrow)/.test(e.code)) unlock()
   })
   function play(name, volume, pitch = 1, pan = 0, variants = 1) {
     if (!context || !enabled || muted || voices.size >= 22) return
@@ -106,6 +106,7 @@ export function sound(canvas) {
   }
   const vary = () => 0.955 + 0.09 * Math.random()
   return {
+    unlock,
     enable(value) {
       if (enabled === value) return
       enabled = value

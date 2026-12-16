@@ -1,6 +1,5 @@
 // The offline download shares the Pages bundle. Only the hosted game owns fullscreen.
 export function setupDisplay() {
-  if (import.meta.env.MODE !== 'production' || location.hostname !== 'itspanicap.github.io') return
   const button = document.getElementById('fullscreen')
   const root = document.documentElement
   function orient() {
@@ -8,6 +7,7 @@ export function setupDisplay() {
   }
   orient()
   addEventListener('resize', orient)
+  if (import.meta.env.MODE !== 'production' || location.hostname !== 'itspanicap.github.io') return
 
   // Fullscreen requires a trusted gesture. A touch grants activation on release.
   let started = false
@@ -34,7 +34,7 @@ export function setupDisplay() {
   button.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : enter())
   document.addEventListener('fullscreenchange', () => {
     const active = !!document.fullscreenElement
-    button.setAttribute('aria-label', active ? 'Выйти из полноэкранного режима' : 'На весь экран')
+    button.setAttribute('aria-label', active ? 'Exit fullscreen' : 'Fullscreen')
     button.setAttribute('aria-pressed', String(active))
     if (!active) screen.orientation?.unlock?.()
   })

@@ -1,24 +1,38 @@
-import { hud, greeting } from './hud.js'
-import { neighbor, neighborSite } from './neighbor.js'
+import * as T from 'three'
 import binary from './body.bin?url&inline'
 import { sound } from './sound.js'
 import { sunTracker } from './shadows.js'
-import { crates } from './crates.js'
-import * as T from 'three'
-import { batchDisks, clock, vec, disk, cos, sin, smooth } from './mesh.js'
-import { ground, pond, swimmer, lawn } from './ground.js'
+import { clock, vec, disk, cos, sin } from './mesh.js'
 import { createHero } from './hero.js'
-import { decorate, trees } from './scenery.js'
-import { pad, packages, delivery } from './gifts.js'
 import { effects } from './effects.js'
 import { controls } from './controls.js'
 import { platform } from './platform.js'
 import { setupDisplay, viewport } from './display.js'
+import { hud } from './hud.js'
+import { world } from './world.js'
+import { Art, shovel, roll, navy, red } from './art.js'
+import {
+  coinRun,
+  tools,
+  zones,
+  profile,
+  move,
+  runSpeed,
+  count,
+  value,
+  zoneAt,
+  tapPower,
+  hold,
+  holdTime,
+  checkout,
+  inside,
+  sites,
+} from './game.js'
 
 setupDisplay()
-const canvas = document.querySelector('canvas')
-const audio = sound(canvas)
-const sdk = platform(audio.enable)
+const canvas = document.querySelector('canvas'),
+  audio = sound(canvas),
+  sdk = platform(audio.enable)
 const renderer = new T.WebGLRenderer({
   canvas,
   alpha: false,
@@ -27,295 +41,334 @@ const renderer = new T.WebGLRenderer({
 })
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = T.PCFShadowMap
-const scene = new T.Scene()
-scene.background = new T.Color(0xadd771)
-const baseFov = 38
-const menuFov = 45
-const world = document.getElementById('world')
-const wideScale = Math.tan(T.MathUtils.degToRad(menuFov / 2))
-const camera = new T.PerspectiveCamera(baseFov, 1, 0.18, 84)
-const sun = new T.DirectionalLight(0xffedbd, 2.46)
-sun.position.set(-6, 10, 4)
+const scene = new T.Scene(),
+  camera = new T.PerspectiveCamera(39, 1, 0.18, 63)
+scene.background = new T.Color(0xbfe7ff)
+scene.fog = new T.Fog(0xb6e3ff, 21, 44)
+const sun = new T.DirectionalLight(0xfff2d5, 1.76)
 sun.castShadow = true
 sun.shadow.mapSize.set(1024, 1024)
-const trackSun = sunTracker(sun, camera)
-let resized = true
 sun.shadow.normalBias = 0.021
 sun.shadow.bias = -0.00022
 sun.shadow.radius = 2.16
+const trackSun = sunTracker(sun, camera)
 scene.add(
   sun,
   sun.target,
-  new T.HemisphereLight(0xffedf9, 0xff94be, 1.92),
-  new T.DirectionalLight(0xeac5ff, 0.59),
-  ground(),
+  new T.HemisphereLight(0xf5f6ff, 0x9cafff, 1.72),
+  new T.DirectionalLight(0xffdbff, 0.39),
 )
-const fadeTrees = decorate(scene)
+const key = 'snow-roll-simulator.v1'
+let p,
+  dirty = false
+try {
+  p = profile(JSON.parse(localStorage.getItem(key)))
+} catch {
+  p = profile()
+}
+function save() {
+  try {
+    localStorage.setItem(key, JSON.stringify(p))
+    dirty = false
+  } catch {
+    dirty = false
+  }
+}
+addEventListener('pagehide', save)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) save()
+})
+setInterval(() => {
+  if (dirty) save()
+}, 2200)
+const combo = coinRun()
+const ui = hud(p, canvas, {
+  travel,
+  tap,
+  success() {
+    audio.unlock()
+    audio.land(true)
+    save()
+  },
+})
+const map = world(scene)
 const bytes = Uint8Array.from(atob(binary.split(',')[1]), (s) => s.charCodeAt(0)).buffer
-const hero = createHero(bytes)
-const capacity = 5
-const ui = hud(capacity)
-scene.add(hero.body)
-const shadow = disk(scene, 0, 0.011, 0, 0.69, 0.482, 0.55)
-const gifts = packages(scene),
-  stack = [],
-  fx = effects(scene),
-  depot = pad(scene),
-  input = controls(canvas)
-const friend = neighbor(scene, bytes)
-const obstacles = trees.map(([x, z, s]) => [x, z, 0.52 * s + 0.24])
-obstacles.push([neighborSite.x, neighborSite.z, neighborSite.r], [delivery.x, delivery.z - 0.14, 0.92])
-const physics = crates(scene, audio.impact)
-const updateDisks = batchDisks(scene, shadow)
+const hero = createHero(bytes),
+  body = hero.body
+scene.add(body)
+const face = new Art()
+for (const d of [-1, 1]) {
+  face.ball(d * 0.135, 0.222, 0.436, 0.043, navy, 0.071, 0.036)
+  face.ball(d * 0.135 - 0.008, 0.244, 0.468, 0.013, 0xffffff)
+  face.ball(d * 0.225, 0.156, 0.394, 0.06, 0xff783c, 0.027, 0.018)
+}
+face.sweep(
+  [
+    [-0.073, 0.148, 0.435, 0.014],
+    [0, 0.114, 0.436, 0.016],
+    [0.073, 0.148, 0.435, 0.014],
+  ],
+  7,
+  navy,
+)
+face.attach(body.skeleton.bones[2])
+const scarf = new Art()
+scarf.profile(
+  [
+    [0.29, 0.29, 0.281],
+    [0.32, 0.375, 0.35],
+    [0.462, 0.364, 0.334],
+    [0.478, 0.28, 0.259],
+  ],
+  22,
+  red,
+)
+scarf.box(-0.19, 0.178, -0.29, 0.185, 0.47, 0.107, red, 0.042, -0.14, 0, -0.28)
+scarf.box(-0.232, 0.033, -0.323, 0.19, 0.069, 0.113, 0xffefce, 0.016, -0.14, 0, -0.28)
+scarf.attach(body.skeleton.bones[1])
+const shovels = tools.map((b, i) => shovel(i, b.width)),
+  rolls = zones.map(roll)
+body.add(...shovels, ...rolls)
+const shadow = disk(scene, 0, 0.014, 0, 0.79, 0.561, 0.64, 0x282054)
+const rollShadow = disk(body, 0, 0.019, 1.99, 1.4, 0.88, 0.45, 0x3a266b)
+const fx = effects(scene),
+  input = controls(canvas, tap)
 const { damp, clamp } = T.MathUtils
-let greetingProgress,
-  distance,
+const pos = { x: 0, z: 0.16 }
+let yaw = -0.48,
+  camX = 0,
+  camZ = 0,
+  vx = 0,
+  vz = 0,
+  t = 0,
+  step = 0,
+  elapsed = 0,
+  lastShop = '',
+  kick = 0,
+  spin = 0,
+  radius = 0,
+  stepSound = 0
+let unloading = 0
+let distance,
+  lastZoom,
+  resized = true,
   pixelBudget = 2450000
 function resize() {
-  resized = true
   const { width: w, height: h } = viewport()
   camera.aspect = w / h
-  distance =
-    13.3 * Math.max(1, Math.min(1.83, 0.707 / camera.aspect), Math.min(1.54, (1.19 / camera.aspect) ** 0.58))
+  distance = 22.25 * Math.max(1, Math.min(1.54, (1.72 / camera.aspect) ** 0.84))
   camera.updateProjectionMatrix()
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(pixelBudget / (w * h))))
   renderer.setSize(w, h, false)
+  resized = true
 }
 resize()
 addEventListener('resize', resize)
-let x = 0,
-  z = 0,
-  yaw = -0.47,
-  vx = 0,
-  vz = 0,
-  camX = 0,
-  camZ = 0,
-  t = 0,
-  stepIndex = 0,
-  strokeIndex = -1,
-  rippleTimer = 0,
-  done = 0
-const target = vec(),
-  pivot = vec()
+function tap(e) {
+  if (ui.open || sdk.suspended) return
+  sdk.playing()
+  audio.unlock()
+  const n = tapPower(p)
+  p.strength += n
+  dirty = true
+  kick = 1
+  audio.pickup(1 + (p.strength % 3))
+  const r = viewport()
+  const x = e ? (r.rotated ? e.clientY : e.clientX) : r.width * 0.53
+  const y = e ? (r.rotated ? r.height - e.clientX : e.clientY) : r.height * 0.47
+  ui.popup('+' + n, 'muscle', clamp(x, 57, r.width - 57) + 'px', clamp(y, 95, r.height - 30) + 'px')
+}
+function travel(i) {
+  if (i >= 0 && i > p.best) return
+  audio.unlock()
+  audio.send()
+  combo.update(10)
+  pos.x = i === -2 ? sites.sell.x - sites.sell.w / 2 - 1.04 : 0
+  pos.z = i === -2 ? sites.sell.z : i === -1 ? 0 : -zones[i].start - 2.45
+  yaw = i === -2 ? -0.64 : Math.PI
+  vx = vz = elapsed = 0
+  camX = pos.x
+  camZ = pos.z
+  canvas.dispatchEvent(new Event('suspendinput'))
+  fx.burst(pos.x, 1, pos.z, true)
+}
+function collect(c) {
+  const wasActive = combo.time > 0
+  const n = c.summit ? 1500 : [5, 18, 60][zoneAt(c.z)] * combo.pickup()
+  if (!wasActive && combo.time) {
+    p.rushes++
+    ui.toast('Coin rush! Double coins + speed')
+    audio.land(true)
+  }
+  p.cash += n
+  dirty = true
+  if (c.summit) {
+    p.stars++
+    ui.toast('Summit star! +1,500 coins')
+    audio.land(true)
+  } else {
+    p.coins++
+    audio.pickup(4)
+    ui.popup('+' + n, 'coin')
+  }
+  fx.burst(c.x, 1, c.z, c.summit)
+}
 function frame(dt) {
   t += dt
   clock.value = t
+  combo.update(pos.z > -zones[0].start + 1 ? 10 : dt)
   const [dx, dz] = input(),
-    depth = swimmer(x, z)
+    max = runSpeed(p, pos.z) * (combo.time ? 1.25 : 1)
   if (dx || dz) sdk.playing()
-  const maxSpeed = 4.56 - depth * 1.93
-  vx = damp(vx, maxSpeed * dx, 16, dt)
-  vz = damp(vz, maxSpeed * dz, 16, dt)
-  const beforeX = x,
-    beforeZ = z
-  x = clamp(x + vx * dt, -11, 11)
-  z = clamp(z + vz * dt, -10, 10)
-  for (const [tx, tz, radius] of obstacles) {
-    const d = Math.hypot(tx - x, tz - z)
-    if (d < radius) {
-      const k = radius / Math.max(0.001, d)
-      x = tx + (x - tx) * k
-      z = tz + (z - tz) * k
-    }
-  }
-  const speed =
-    dt > 0
-      ? Math.min(1, Math.hypot(x - beforeX, z - beforeZ) / (dt * maxSpeed))
-      : Math.min(1, Math.hypot(vx, vz) / maxSpeed)
-  const oldYaw = yaw
-  if (speed > 0.08) {
+  vx = damp(vx, max * dx, 17, dt)
+  vz = damp(vz, max * dz, 17, dt)
+  const { x: ox, z: oz } = pos
+  move(p, pos, vx * dt, vz * dt)
+  const { x, z } = pos,
+    i = zoneAt(z)
+  const dist = Math.hypot(x - ox, z - oz),
+    speed = dt ? Math.min(1, dist / (dt * max)) : 0
+  const prevYaw = yaw
+  if (speed > 0.06) {
     const diff = Math.atan2(vx, vz) - yaw
-    yaw += Math.atan2(sin(diff), cos(diff)) * (1 - Math.exp(-dt * 17))
+    yaw += Math.atan2(sin(diff), cos(diff)) * (1 - Math.exp(-dt * 18))
   }
-  const padDist = Math.hypot(x - delivery.x, z - delivery.z)
-  const wet = pond(x, z),
-    swim = swimmer(x, z)
-  const y = -0.23 * (1 - smooth(0.77, 1, wet)) - 0.76 * swim
-  hero.body.position.set(x, y, z)
-  hero.body.rotation.y = yaw
-  shadow.position.set(x, Math.max(0.012, y + 0.014), z)
-  shadow.visible = wet >= 0.98
-  const pose = hero.animate(
-    t,
-    dt,
-    speed,
-    stack.length > 0,
-    swim,
-    (yaw - oldYaw) / Math.max(0.001, dt),
-    dt ? (x - beforeX) / dt : vx,
-    dt ? (z - beforeZ) / dt : vz,
-  )
-  if (swim > 0.48) {
-    const stroke = Math.floor((pose.stroke - 0.65) / (2 * Math.PI))
-    if (stroke !== strokeIndex && speed > 0.14) {
-      audio.foot('splash', speed, 0)
-      for (const s of [-1, 1])
-        fx.footstep(
-          x + 0.625 * sin(yaw) + s * 0.582 * cos(yaw),
-          z + 0.625 * cos(yaw) - s * 0.582 * sin(yaw),
-          true,
-        )
-    }
-    strokeIndex = stroke
-  } else if (speed > 0.25 && Math.floor(pose.step / Math.PI) !== stepIndex) {
-    stepIndex = Math.floor(pose.step / Math.PI)
-    const side = stepIndex % 2 ? 0.164 : -0.164
-    audio.foot(wet < 1 ? 'splash' : lawn(x, z) > 0 ? 'grass' : 'step', speed, side)
-    fx.footstep(x + side * cos(yaw) - 0.18 * sin(yaw), z - side * sin(yaw) - 0.18 * cos(yaw), wet < 1)
+  if (i > p.best) {
+    p.best = i
+    save()
+    audio.land(true)
+    fx.burst(x, 1, z, true)
   }
-  rippleTimer -= dt
-  if (wet < 0.97 && rippleTimer < 0) {
-    fx.ripple(x, z)
-    rippleTimer = 1.01
+  const shop = inside(pos, sites.shop) ? 'shop' : inside(pos, sites.speed) ? 'speed' : ''
+  if (shop && shop !== lastShop) {
+    ui.show(shop)
+    vx = vz = 0
+    elapsed = 0
   }
-  for (const b of gifts) {
-    b.timer += dt
-    const m = b.mesh,
-      d = Math.hypot(x - b.x, z - b.z)
-    if (b.state === 'cooldown' && b.timer > 4 && d > 1.58) {
-      b.state = 'free'
-      b.timer = 0
-    }
-    b.shadow.visible = b.aura.visible = m.visible = b.state === 'free'
-    if (b.state === 'free') {
-      m.scale.setScalar(smooth(0, 0.32, b.timer + 0.001))
-      m.position.set(b.x, 0.14 + 0.048 * sin(t * 2.77 + b.phase), b.z)
-      m.rotation.set(0, ((b.phase % 1) - 0.5) * 1.04 + 0.098 * sin(t * 1.5 + b.phase), 0)
-      if (d < 1.04 && stack.length < capacity && padDist > delivery.r) {
-        b.state = 'held'
-        b.timer = 0
-        stack.push(b)
-        audio.pickup(stack.length)
-        b.from = m.position.clone()
-        b.shadow.visible = b.aura.visible = false
-        fx.burst(b.x, 0.71, b.z)
+  lastShop = shop
+  if (speed > 0.07 && i >= 0) {
+    const old = count(p)
+    if (map.road.cut(p, x, z, yaw, t)) {
+      dirty = true
+      if (count(p) === tools[p.tool].capacity && old < count(p)) {
+        audio.land(true)
+        fx.burst(x, 1, z, true)
+      } else if (t > stepSound) {
+        audio.pickup(1 + Math.floor((count(p) / tools[p.tool].capacity) * 4))
+        stepSound = t + 0.51
       }
-    } else if (b.state === 'sending') {
-      m.visible = true
-      const f = Math.min(1, b.timer / b.flight)
-      target.copy(b.slot.mesh.position)
-      m.position.lerpVectors(b.from, target, f)
-      m.position.y += sin(Math.PI * f) * 1.1
-      m.scale.setScalar(0.86 + (b.slot.size - 0.86) * f)
-      m.rotation.y = b.initialYaw + (b.slot.mesh.rotation.y - b.initialYaw) * f
-      if (f === 1) {
-        b.state = 'cooldown'
-        b.timer = 0
-        m.visible = false
-        depot.land(b.slot, b.id)
-        audio.land(b.last)
-        fx.burst(target.x, 0.39, target.z, b.last)
-        done++
-        ui.record(b.id)
-      }
+      fx.footstep(x + sin(yaw) * 1.3, z + cos(yaw) * 1.3, false)
     }
   }
-  stack.forEach((b, i) => {
-    const m = b.mesh
-    m.visible = true
-    const wave =
-      (0.018 + i * i * 0.009) * sin(t * 4.1 - i * 0.48) +
-      pose.wave * i * 0.017 -
-      pose.turn * (0.073 + i * 0.052)
-    const f = smooth(0, 0.255, b.timer)
-    target.set(
-      x + (0.648 + pose.reach + 0.047 * i) * sin(yaw) + wave * cos(yaw),
-      y + 1.012 + pose.lift + i * 0.598 + 0.133 * swim,
-      z + (0.648 + pose.reach + 0.047 * i) * cos(yaw) - wave * sin(yaw),
-    )
-    m.position.lerpVectors(b.from, target, f)
-    m.position.y += sin(Math.PI * f) * 0.27
-    m.rotation.set(0.015 * pose.wave, yaw, -wave * 0.45, 'YXZ')
-    m.scale.setScalar(0.86)
+  elapsed = hold(p, pos, elapsed, dt)
+  if (elapsed >= holdTime) {
+    radius = 0
+    const sale = checkout(p)
+    elapsed = 0
+    save()
+    audio.land(true)
+    fx.burst(x, 1, z, true)
+    ui.toast('Sold! +' + sale.base + (sale.bonus ? '  +' + sale.bonus + ' order bonus' : ' coins'))
+    map.road.update(t, true)
+  }
+  map.update(p, pos, t, dt, collect)
+  const h = i >= 0 ? 0.074 : shop || inside(pos, sites.sell) ? 0.14 : 0
+  body.position.set(x, h + kick * 0.091, z)
+  body.rotation.y = yaw
+  shadow.position.set(x, i >= 0 ? 0.294 : h + 0.018, z)
+  const pose = hero.animate(t, dt, speed, true, 0, (yaw - prevYaw) / Math.max(0.001, dt), vx, vz)
+  body.skeleton.bones[2].rotation.x -= 0.217 * (1 - speed)
+  kick = damp(kick, 0, 11, dt)
+  if (speed > 0.2 && Math.floor(pose.step / Math.PI) !== step) {
+    step = Math.floor(pose.step / Math.PI)
+    audio.foot('grass', speed, step % 2 ? 0.16 : -0.16)
+    fx.footstep(x, z, false)
+  }
+  const b = tools[p.tool]
+  unloading = damp(unloading, elapsed / holdTime, 13, dt)
+  const facingWall = i < 0 && x > 5 && z > 1 ? Math.max(0, sin(yaw)) * clamp((x - 5) / 3, 0, 1) : 0
+  const stretch = 1 - 0.35 * facingWall
+  shovels.forEach((m, k) => {
+    m.visible = k === p.tool
+    m.position.y = pose.lift * 0.57
+    m.rotation.x = -kick * 0.145 - 0.21 * unloading
+    m.scale.z = stretch
   })
-  if (stack.length && padDist < delivery.r) {
-    for (const [i, b] of stack.entries()) {
-      b.slot = depot.reserve()
-      b.flight = 0.4 + 0.108 * i
-      b.last = i === stack.length - 1
-      b.initialYaw = b.mesh.rotation.y % (Math.PI * 2)
-      b.state = 'sending'
-      b.timer = 0
-      b.from = b.mesh.position.clone()
-    }
-    audio.send()
-    stack.length = 0
-  }
-  greetingProgress = friend.animate(t, dt, x, z, y)
-  ui.update(stack, done)
-  fadeTrees(x, z, dt)
-  depot.update(t, dt)
-  physics.update(dt, x, z)
-  updateDisks()
-  fx.update(t, dt, gifts)
-  camX = damp(camX, x + 0.114 * vx, 7.4, dt)
-  camZ = damp(camZ, z + 0.114 * vz, 7.4, dt)
+  radius = damp(radius, count(p) ? 0.21 + 0.89 * Math.sqrt(count(p) / b.capacity) : 0, 14, dt)
+  spin += dist / Math.max(0.23, radius)
+  const flavor = p.roll.findLastIndex((n) => n > 0)
+  rolls.forEach((m, j) => {
+    m.visible = j === flavor
+    if (!m.visible) return
+    m.position.set(0, 0.137 + radius + 0.48 * unloading, (1.51 + radius * 0.82) * stretch)
+    m.scale.set(b.width * 0.49, radius, radius).multiplyScalar(1 - 0.78 * unloading)
+    m.rotation.x = spin
+    rollShadow.position.set(0, i >= 0 ? 0.219 : 0.022, m.position.z)
+    rollShadow.scale.set(b.width * 0.83, 1, radius * 1.64)
+  })
+  rollShadow.visible = flavor >= 0
+  ui.update(pos, elapsed, combo)
+  fx.update(t, dt, map.pickups)
+  const side = clamp((1.5 - camera.aspect) * 0.8, 0.32, 1)
+  camX = damp(camX, x * side + vx * 0.05, 7, dt)
+  camZ = damp(camZ, Math.min(z, 5.8) + vz * 0.09, 8, dt)
   render()
 }
+const pivot = vec()
 function render() {
-  pivot.set(camX, 0.72, camZ)
-  camera.position.set(camX, 0.72 + distance * 0.74, camZ + distance * 0.673)
+  pivot.set(camX, 0.68, camZ - 1.46)
+  const zoom = distance * (1 - 0.17 * T.MathUtils.smoothstep(-camZ, 2, 12))
+  if (zoom !== lastZoom) {
+    resized = true
+    lastZoom = zoom
+    scene.fog.near = zoom + 4
+    scene.fog.far = zoom + 21
+  }
+  camera.position.set(camX, 0.68 + zoom * 0.606, pivot.z + zoom * 0.795)
   camera.lookAt(pivot)
   trackSun(resized)
   resized = false
   renderer.render(scene, camera)
-  greeting(friend.project(camera), t, greetingProgress)
 }
 let prev = performance.now(),
   samples = 0,
-  elapsed = 0
+  elapsedFrames = 0
 function loop(now) {
-  const dt = Math.max(0, Math.min(0.06, (now - prev) * 0.001))
+  const dt = clamp((now - prev) / 1000, 0, 0.08)
   prev = now
   if (!document.hidden && !sdk.suspended) {
-    // Render the wider frustum once. Cropping it around the optical center
-    // gives the same perspective as changing the FOV on every frame.
-    const zoom = ui.zoomOut
-    const fov = ui.animateCamera ? menuFov : baseFov
-    if (fov === menuFov && zoom < 1) {
-      const angle = T.MathUtils.lerp(baseFov, menuFov, zoom)
-      world.style.transform = 'scale(' + wideScale / Math.tan(T.MathUtils.degToRad(angle / 2)) + ')'
-    } else if (world.style.transform) world.style.transform = ''
-    if (camera.fov !== fov) {
-      camera.fov = fov
-      camera.updateProjectionMatrix()
-      resized = true
-    }
     if (ui.open) {
-      // Resizing the drawing buffer clears it, even while the scene is paused.
+      elapsed = 0
       if (resized) render()
-      requestAnimationFrame(loop)
-      return
-    }
-    frame(dt)
-    // Step down only after sustained slow frames. Don't penalize tab switches.
-    if (dt > 0 && t > 2) {
-      elapsed += dt
-      if (++samples === 80) {
-        if (elapsed > 2.45 && canvas.width * canvas.height > 680000) {
-          pixelBudget = Math.max(640000, Math.floor(canvas.width * canvas.height * 0.72))
-          resize()
+    } else {
+      frame(dt)
+      if (dt > 0 && t > 2) {
+        elapsedFrames += dt
+        if (++samples === 80) {
+          if (elapsedFrames > 2.45 && canvas.width * canvas.height > 680000) {
+            pixelBudget = Math.max(640000, Math.floor(canvas.width * canvas.height * 0.72))
+            resize()
+          }
+          samples = elapsedFrames = 0
         }
-        samples = elapsed = 0
       }
     }
   }
   requestAnimationFrame(loop)
 }
-gifts.forEach((b) => (b.timer = 1))
 frame(0)
 sdk.ready()
 requestAnimationFrame(loop)
 if (import.meta.env.DEV)
   window.debugGame = {
-    physics,
-    friend,
     scene,
     renderer,
     camera,
     hero,
-    gifts,
-    stack,
+    p,
+    pos,
     frame,
-    stats: () => ({ x, z, yaw, swim: swimmer(x, z), done, ...renderer.info.render }),
+    travel,
+    ui,
+    stats: () => ({ x: pos.x, z: pos.z, yaw, value: value(p), ...renderer.info.render }),
   }

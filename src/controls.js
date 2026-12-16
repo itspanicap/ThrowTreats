@@ -29,11 +29,12 @@ export function joystick(ox, oy, radius, width, height) {
   }
 }
 
-export function controls(canvas) {
+export function controls(canvas, tap) {
   const stick = document.querySelector('#stick'),
     knob = stick.firstElementChild
   const keys = new Set(),
     valid = /^(Key[WASD]|Arrow(Up|Down|Left|Right))$/
+  let start, dragged
   let pointer = null,
     track,
     view,
@@ -65,16 +66,24 @@ export function controls(canvas) {
   document.addEventListener('visibilitychange', reset)
   canvas.addEventListener('contextmenu', (e) => e.preventDefault())
   canvas.addEventListener('pointerdown', (e) => {
-    if (pointer !== null || e.button !== 0) return
+    if (canvas.inert || e.button !== 0) return
+    if (pointer !== null) {
+      tap(e)
+      return
+    }
+    start = e
+    dragged = false
     const [x, y] = gamePoint(e, view)
     pointer = e.pointerId
     canvas.setPointerCapture(pointer)
     track = joystick(x, y, radius, view.width, view.height)
     move(e)
-    stick.classList.add('active')
   })
   function move(e) {
     if (pointer !== e.pointerId) return
+    if (Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) > 8) dragged = true
+    if (!dragged) return
+    stick.classList.add('active')
     axis = track(...gamePoint(e, view))
     stick.style.left = axis.left + 'px'
     stick.style.top = axis.top + 'px'
@@ -83,7 +92,10 @@ export function controls(canvas) {
   canvas.addEventListener('pointermove', move)
   for (const type of ['lostpointercapture', 'pointerup', 'pointercancel'])
     canvas.addEventListener(type, (e) => {
-      if (pointer === e.pointerId) release()
+      if (pointer === e.pointerId) {
+        release()
+        if (type === 'pointerup' && !dragged) tap(e)
+      }
     })
   const key = (a, b) => +(keys.has('Key' + a) || keys.has('Arrow' + b))
   return () => {

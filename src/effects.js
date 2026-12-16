@@ -1,6 +1,5 @@
 import * as T from 'three'
 import { Sculpt, TAU, cos, sin, rand, smooth } from './mesh.js'
-import { pool } from './ground.js'
 import { star } from './gifts.js'
 
 export function particleAlpha(fraction) {
@@ -96,7 +95,7 @@ export function effects(scene) {
         dz: rand() - 0.5,
         dy: rand() * (water ? 2.5 : 0.72),
         r: 0.045 + rand() * 0.068,
-        c: water ? 0xceffff : 0xf5dbcb,
+        c: water ? 0xceffff : 0xf5ffff,
         t: 0,
         life: rand() * 0.24 + 0.21,
       })
@@ -147,21 +146,6 @@ export function effects(scene) {
             )
         }
       }
-    for (let i = 0; i < 18; i++) {
-      const f = t * 0.77 + i * 11.2,
-        r = 0.09 * Math.max(0, sin(f)) ** 4
-      if (r > 0.005)
-        stamp(
-          1,
-          pool.x + 2.6 * sin(i * 37),
-          0.069,
-          0.12 + 3.1 * cos(i * 21 + f * 0.07),
-          r,
-          0xffffff,
-          0,
-          smooth(0, 0.05, r),
-        )
-    }
     for (const b of batches) {
       b.geometry.attributes.fade.needsUpdate = true
       b.instanceMatrix.needsUpdate = true

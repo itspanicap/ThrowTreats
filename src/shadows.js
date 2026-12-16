@@ -1,7 +1,7 @@
 import { Vector3, Box3 } from 'three'
 
 // Fit the light to the trapezoid on the ground AND to all visible points above
-// it. The game camera only translates, so the fit is constant between resizes.
+// it. Refit on resize and during the transition from the plaza to the course.
 export function sunTracker(sun, camera) {
   const light = sun.shadow.camera
   const axis = new Vector3(-7, 11, 4).normalize()

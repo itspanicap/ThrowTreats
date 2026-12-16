@@ -24,16 +24,14 @@ const license = ['three', 'cannon', 'montserrat']
   .join('\n')
   .replaceAll('*/', '* /')
 const offline = html.replace(script, () => '<script type="module">/*' + license + '*/\n' + js + '</script>')
+writeFileSync('docs/downloads/SnowRoll.html', offline)
 writeFileSync(
   'docs/downloads/offline.zip',
-  zipSync(
-    { 'ThrowTreats.html': new TextEncoder().encode(offline) },
-    { level: 9, mtime: new Date(2020, 0, 1) },
-  ),
+  zipSync({ 'SnowRoll.html': new TextEncoder().encode(offline) }, { level: 9, mtime: new Date(2020, 0, 1) }),
 )
 
-// A portable source template, independent of git, installed packages and previous builds.
-const template = { 'ThrowTreats.html': new TextEncoder().encode(offline) }
+// A portable source snapshot, independent of git, installed packages and previous builds.
+const template = { 'SnowRoll.html': new TextEncoder().encode(offline) }
 for (const name of [
   'index.html',
   'package.json',
@@ -54,6 +52,6 @@ for (const dir of ['public', 'src', 'tools', 'tests']) {
   }
 }
 writeFileSync(
-  'docs/downloads/ThrowTreats-template.zip',
-  zipSync({ ThrowTreats: template }, { level: 9, mtime: new Date(2020, 0, 1) }),
+  'docs/downloads/SnowRoll-source.zip',
+  zipSync({ SnowRoll: template }, { level: 9, mtime: new Date(2020, 0, 1) }),
 )

@@ -22,7 +22,7 @@ if (tree !== git('rev-parse', previous + '^{tree}')) {
     '-p',
     previous,
     '-m',
-    'Publish Throw Treats from ' + source.slice(0, 8),
+    'Publish Snow Roll Simulator from ' + source.slice(0, 8),
   )
   git('push', 'origin', next + ':refs/heads/gh-pages')
 }

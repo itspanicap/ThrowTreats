@@ -1,42 +1,75 @@
-# Throw Treats
+# Snow Roll Simulator
 
-[Играть в браузере](https://itspanicap.github.io/ThrowTreats/) · [Офлайн ZIP](https://itspanicap.github.io/ThrowTreats/downloads/offline.zip) · [CrazyGames ZIP](https://itspanicap.github.io/ThrowTreats/downloads/crazygames.zip) · [Playgama ZIP](https://itspanicap.github.io/ThrowTreats/downloads/playgama.zip)
+[Play on GitHub Pages](https://itspanicap.github.io/ThrowTreats/) · [Offline ZIP](https://itspanicap.github.io/ThrowTreats/downloads/offline.zip) · [Source ZIP](https://itspanicap.github.io/ThrowTreats/downloads/SnowRoll-source.zip)
 
-Шаблон казуальной 3D-игры на Three.js и Vite. Работает в браузерах с WebGL 2. Начните движение в любой точке игрового поля и потяните пальцем или мышью в нужном направлении. Полупрозрачный джойстик появляется в точке нажатия и плавно исчезает после отпускания. Счётчики и кнопка звука всегда видны. На клавиатуре работают WASD и стрелки. Звук включается после первого взаимодействия. Кнопка с динамиком слева вверху и клавиша M выключают и возвращают звук. Подойдите к подарку и отнесите его в белый пунктирный круг. Слева внизу показаны число подарков в руках и вместимость стопки. В центре внизу видны сами подарки. Альбом и цели отражают прогресс за текущую игру. Каждая доставка добавляет по звезде за подарок. На глубине герой плывёт. Слева у старта вас приветствует сосед в ушанке. Пробегите через стопку деревянных ящиков слева внизу от старта, чтобы проверить столкновения.
+Push a shovel through three snowy ice cream valleys. Roll the ice cream up, sell it in Frosty Plaza, and buy better equipment. A temporary banner identifies each area when you enter it. The game runs in a WebGL 2 browser and uses Three.js. It keeps the character rig, animated Santa hat, sound synthesis, dynamic joystick and portal support from Throw Treats.
 
-На GitHub Pages первое касание поля или нажатие клавиши движения запрашивает полноэкранный режим. На телефоне игра разворачивается горизонтально. Если браузер не поддерживает блокировку ориентации, игра поворачивает поле и координаты касаний. В сборках для порталов полноэкранным режимом управляет площадка.
+## Play
 
-## Запуск и сборка
+Open **SnowRoll.html** in the source ZIP, or extract **docs/downloads/offline.zip** and open the HTML file inside. No server is needed for that file. The unbundled index.html in the source tree uses Vite.
 
-Нужен Node.js 22.12+ или 24. В корне проекта выполните `npm ci`, затем `npm run dev`.
-
-| Команда | Результат |
+| Control | Action |
 | --- | --- |
-| `npm test` | Проверка сетки, анимации, джойстика, физики, теней, звука, окружения, частиц и событий SDK |
-| `npm run build` | Самостоятельная веб-версия в dist/ |
-| `npm run crazygames` | Папка dist/crazygames/ с подключением CrazyGames SDK v3 |
-| `npm run playgama` | Папка dist/playgama/ с Playgama Bridge и конфигурацией |
-| `npm run publish-build` | Пересборка docs/ для GitHub Pages и трёх ZIP в docs/downloads/ |
+| Drag, WASD or arrows | Walk and scoop automatically |
+| Tap the field, Train or Space | Add strength. A second finger works while steering |
+| Blue pad or shovel button | Buy and equip shovels |
+| Orange treadmill | Buy speed. Every second level also improves strength per tap |
+| Return to sell or R | Return just outside the green rectangle |
+| Stand on SELL for 1.15 seconds | Sell the roll. Leaving early cancels the sale |
+| Map | Travel to the plaza or a previously reached area |
+| Quests or Q | See the current order and claim milestone rewards |
+| Escape or M | Close a menu or toggle audio, respectively |
 
-После изменений запустите тесты, затем `npm run publish-build`. Закоммитьте исходники и обновлённый каталог docs в main. Отправьте main на GitHub и запустите `npm run deploy`. Команда переносит закоммиченный каталог docs в корень ветки gh-pages. Именно эту ветку публикует GitHub Pages. Самостоятельная версия не обращается к порталам. В ней нет загрузочной заставки, рекламы, платёжных операций или сохранений.
+Progress and unsold inventory use the browser's local storage under `snow-roll-simulator.v1`. The player returns to the plaza after a reload. If storage is unavailable, progress lasts for the current session. Local file storage depends on the browser and file location. There is no account, remote economy or real-money store.
 
-## Где вносить изменения
+## Balance
 
-- **src/main.js** задаёт камеру, движение, глубину погружения, вместимость стопки, автоматическую сдачу и возрождение предметов. В **src/shadows.js** карта тени 1024 × 1024 охватывает видимый участок пола и предметы над ним. Границы пересчитываются при изменении размера окна. Если кадры стабильно занимают больше 30 мс, разрешение рендера постепенно снижается.
-- **src/hero.js** задаёт 13 костей тела, скиннинг и анимации. Вес руки меняется в области плечевого сустава. В покое стопы остаются на земле, при плавании руки описывают симметричный гребок, а с грузом удерживают стопку над водой. В **src/hat.js** шапка имеет отдельную цепочку из пяти костей. Верхушка отклоняется против направления движения и сохраняет последнее направление после остановки. Вязка и мех рисуются шейдерами. Тело из 2 377 вершин и 4 750 треугольников находится в src/body.bin. Для изменения его формы установите Python 3.12, numpy, scipy, scikit-image 0.26.0 и fast-simplification 0.2.0. Запустите `python tools/body.py` из корня. Обычной сборке Python не требуется.
-- **src/neighbor.js** использует общий с героем скелет и собственную раскраску. Здесь задаются позиция соседа, его ушанка и борода, движение руки и поворот головы. Сосед следит за героем и поворачивает корпус, когда тот заходит за спину. При приближении он делает два взмаха. Если остаться рядом, жест повторяется через 13 секунд. Буквы по очереди вырастают при появлении реплики. При удалении игрока облачко сворачивается. Координаты используются также при столкновениях с героем и ящиками.
-- **src/hud.js** обновляет счётчики, привязывает облачко «Hiii» к позиции над ушанкой и загружает шрифт Montserrat Black с кириллицей и латиницей. Иконки заданы в растровом атласе **src/hud.webp** (3 × 3). Размеры элементов и отступы для экранов с вырезами задаются в **index.html**.
-- **src/mesh.js** строит индексированные сетки по контурам и сечениям, объединяет неподвижные детали, настраивает материалы, блики и контровой свет. Для новой модели задайте её силуэт в Sculpt, объедините участки с общим материалом и отделите движущиеся части. Проверяйте силуэт на узком экране и стоимость кадра с тенями.
-- **src/timbres.js** синтезирует шаги по плиткам и траве, брызги, деревянные удары, подбор, перелёт и сдачу подарков. **src/sound.js** кеширует буферы, управляет громкостью, стереопанорамой и настройками звука площадок.
-- **src/crates.js** создаёт деревянные ящики и моделирует их столкновения через cannon-es с шагом 1/90 с. Массив spawns задаёт координаты и ориентацию каждого ящика.
-- **src/gifts.js** хранит точки появления, палитры, форму подарков и площадку. **src/ground.js** задаёт клетки, газон и воду. В gardens для каждого дерева указаны координаты, масштаб и два радиуса газона. При изменении берега синхронизируйте формулу pond с шейдером.
-- **src/scenery.js** строит деревья, цветы, камни и кувшинки. **src/effects.js** управляет частицами и кругами на воде. **src/controls.js** отвечает за ввод и динамический джойстик.
-- В режиме разработки `window.debugGame.stats()` показывает положение, глубину, число доставок и статистику рендера. В публичной сборке этот объект отключён.
+| Area | Requirement | Coins per scoop | Full roll with the matching shovel |
+| --- | --- | --- | --- |
+| Vanilla Valley | Open | 1 | 60 |
+| Berry Bluffs | 55 strength and Candy Plow owned | 4 | 640 |
+| Mint Aurora | 240 strength and Aurora Nova owned | 12 | 4,320 |
 
-## Проверка перед отправкой на порталы
+| Shovel | Rarity | Price | Capacity | Width | Push bonus |
+| --- | --- | --- | --- | --- | --- |
+| Rusty Scoop | Common | Free | 60 | 1.65 m | 0 |
+| Candy Plow | Rare | 350 | 160 | 2.35 m | 20 |
+| Aurora Nova | Secret | 5,600 | 360 | 3.10 m | 95 |
 
-Оба архива содержат index.html в корне. В src/platform.js вынесены загрузка SDK, готовность первого кадра, начало игры при движении, остановка и возврат при смене фокуса. Playgama Bridge поставляется отдельным неизменённым файлом из пакета @playgama/bridge 2.5.3, его собственная заставка отключена. Для CrazyGames используется прямое подключение скрипта SDK v3. Если портал недоступен, сцена остаётся интерактивной.
+A scoop comes from four fresh surface samples. Ice cream grows back after 18 seconds or a sale. A full roll automatically replaces the cheapest scoops when a more valuable flavor becomes available. Its appearance follows the highest flavor collected. The payout uses the individual counts.
 
-События проверены локально в Chromium с имитацией ответов хостов. Перед отправкой готовой игры откройте архив в тестовом кабинете соответствующей площадки. Проверьте реальную инициализацию, переходы между вкладками, портретную и альбомную ориентации, полноэкранный режим и актуальные требования к контенту. Шаблон сам по себе не проходил модерацию.
+Strength and shovel power offset the resistance of deeper ice cream. The first speed upgrade costs 55 coins, within the first full roll. Before bonuses, Candy Plow costs six full vanilla rolls and Aurora Nova costs nine full strawberry rolls with Candy Plow. Orders, floating coins and quests shorten those targets. A local automated playthrough reached the last shovel in 12 sales with one speed upgrade and quest rewards. This is a tuning reference from a scripted session.
 
-[Документация CrazyGames](https://docs.crazygames.com/) · [Playgama Bridge](https://wiki.playgama.com/playgama/bridge-sdk/getting-started) · [Исходный код Bridge](https://github.com/Playgama/bridge) · [Three.js](https://threejs.org/)
+Five coin pickups with gaps under four seconds start a ten-second rush with double pickup values and a 25% speed boost. The star at Mint Summit pays 1,500 coins and respawns after 75 seconds once the player moves away. The order board cycles through all three flavors, awards bonuses automatically and keeps the other areas useful after reaching the summit.
+
+## Design research
+
+The first build draws on Roblox Creator Hub's documented simulator patterns. Prices, rarity names and thresholds are original balance choices. Public recommendations and examples do not provide a live ranking or a validated economy for this game.
+
+- [Design for Roblox](https://create.roblox.com/docs/production/game-design/design-for-roblox) describes click-and-upgrade simulators and gives Bee Swarm Simulator as a genre example. Here, strength changes how easily the player pushes through ice cream.
+- [Core loops](https://create.roblox.com/docs/production/game-design/core-loops) separates frequent interaction, repeated actions and long-term progression. Steering and tapping feed a scoop-and-sell loop, then unlock new routes.
+- [Onboarding](https://create.roblox.com/docs/production/game-design/onboarding) recommends reaching the core activity quickly. The starter shovel works immediately and the plaza arrows point into the first area.
+- [Quest design](https://create.roblox.com/docs/production/game-design/introduction-to-quest-design) illustrates objectives and rewards with examples including Pet Simulator X. This game pairs a rotating order with one-time milestones.
+- [Balance virtual economies](https://create.roblox.com/docs/production/game-design/balance-virtual-economies) and [economy events](https://create.roblox.com/docs/production/analytics/economy-events) cover currency sources and sinks. In playtests, compare time to first sale, sales per shovel, unspent coins and the share of players reaching each gate. This build sends no gameplay analytics.
+
+## Development
+
+Use Node.js 22.12+ or 24. Run `npm ci`, then `npm run dev`. Run `npm test` for the game rules, geometry and template regression suite.
+
+| Command | Output |
+| --- | --- |
+| npm run build | Standalone web bundle in dist |
+| npm run crazygames | CrazyGames build in dist/crazygames |
+| npm run playgama | Playgama Bridge build in dist/playgama |
+| npm run publish-build | Web build in docs and local packages in docs/downloads |
+
+The publish-build command only builds files. The two portal builds need separate testing with the actual hosts before submission.
+
+## Where to edit
+
+- **src/game.js** holds prices, unlock rules, movement bounds, shop transactions, combo timers, orders and save migration.
+- **src/world.js** builds the plaza, gates, pickups and deformable track. Each terrain section has its own topping pattern and scenery.
+- **src/art.js** builds the decorations, signs, three shovels and spinning rolls. **src/icons.js** defines the matching HUD drawings.
+- **src/main.js** runs the simulation, camera, input, local saves and effects. Development builds expose window.debugGame for local testing.
+- **src/hud.js** and **index.html** define the English interface and menus. **src/display.js** and **src/controls.js** handle landscape touch input.
+- **src/hero.js**, **src/hat.js**, **src/mesh.js** and **src/body.bin** supply the animated character and materials. The original optional asset and physics modules remain available for future work.

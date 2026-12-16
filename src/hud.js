@@ -1,207 +1,310 @@
-import { viewport } from './display.js'
-import icons from './hud.webp?inline'
 import latin from '@fontsource/montserrat/files/montserrat-latin-900-normal.woff2?inline'
-import cyrillic from '@fontsource/montserrat/files/montserrat-cyrillic-900-normal.woff2?inline'
-import { smooth } from './mesh.js'
-
-export function hud(limit) {
-  document.documentElement.style.setProperty('--icons', 'url(' + icons + ')')
-  for (const [font, unicodeRange] of [
-    [latin, 'U+0000-024F, U+2000-206F'],
-    [cyrillic, 'U+0400-045F, U+0490-0491, U+2116'],
-  ]) {
-    const face = new FontFace('Montserrat', 'url(' + font + ')', { weight: '900', unicodeRange })
-    document.fonts.add(face)
-    face.load().catch(console.warn)
-  }
-  const held = document.getElementById('held'),
-    delivered = document.getElementById('delivered')
-  function counter(node, text) {
-    if (node.textContent === text) return
-    node.textContent = text
-    if (reducedMotion.matches) return
-    if (node === delivered)
-      node.previousElementSibling.animate(
-        [
-          { transform: 'rotate(-15deg)' },
-          { transform: 'rotate(22deg) scale(1.4)', filter: 'brightness(1.7) drop-shadow(0 0 8px gold)' },
-          { transform: 'rotate(0)' },
-        ],
-        { duration: 430 },
-      )
-    node.parentElement.animate?.(
-      [{ transform: 'scale(1)' }, { transform: 'scale(1.14)' }, { transform: 'scale(1)' }],
-      { duration: 260 },
-    )
-  }
-  const slots = document.getElementById('slots')
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-  const types = ['Вишня', 'Мята', 'Сирень', 'Манго']
-  function parcel(id, locked = false) {
-    return `<b class="sprite p${id} ${locked ? 'locked' : ''}" aria-hidden="true"></b>`
-  }
-
-  const totals = types.map(() => 0)
-  const canvas = document.querySelector('canvas')
-  const overlay = document.getElementById('overlay')
-  const toolbar = document.getElementById('hud')
-  const items = document.getElementById('items')
-  const close = document.getElementById('close')
-  let opener,
-    best = 0
-  let closing = false
-  let blur
-  function transitionBlur(target, duration) {
-    const start = blur?.effect.getComputedTiming().progress ?? 0
-    blur?.cancel()
-    const from = target ? 0 : start
-    blur = overlay.animate(
-      [from, target].map((amount) => ({
-        backdropFilter: 'blur(' + amount * 6 + 'px)',
-        webkitBackdropFilter: 'blur(' + amount * 6 + 'px)',
-      })),
-      { duration, easing: 'ease-out', fill: 'both' },
-    )
-    return from
-  }
-  let closingFrom = 1
-  function show(button) {
-    if (!overlay.hidden) return
-    opener = button
-    canvas.dispatchEvent(new Event('suspendinput'))
-    canvas.inert = toolbar.inert = true
-    const album = button.id === 'album'
-    const found = totals.filter(Boolean).length
-    const done = totals.reduce((a, b) => a + b, 0)
-    const goals = [
-      ['Доставь 10 подарков', done, 10],
-      ['Собери полную стопку', best, limit],
-      ['Доставь все виды подарков', found, types.length],
-    ]
-    const completed = goals.filter(([, value, target]) => value >= target).length
-    document.getElementById('panelIcon').className = album ? 'sprite book' : 'sprite cup'
-    document.getElementById('heading').textContent = button.textContent.trim()
-    document.getElementById('progress').textContent = album
-      ? found + ' / ' + types.length
-      : completed + ' / ' + goals.length
-    items.className = button.id
-    items.innerHTML = album
-      ? types
-          .map(
-            (name, id) =>
-              `<article>${parcel(id, !totals[id])}<span class="outline">${name}</span><strong class="outline">×${totals[id]}</strong></article>`,
-          )
-          .join('')
-      : goals
-          .map(
-            ([name, value, target], index) =>
-              `<article class="${value >= target ? 'complete' : ''}"><b class="sprite ${['star', 'p0', 'book'][index]}"></b><span>${name}</span><strong class="outline">${value >= target ? 'Готово' : value + ' / ' + target}</strong><div class="track"><i style="width:${Math.min(100, (value / target) * 100)}%"></i></div></article>`,
-          )
-          .join('')
-    overlay.querySelector('footer').textContent = album
-      ? 'Отнеси подарки в белый круг. За каждый получишь звезду!'
-      : 'Цели на эту игру'
-    overlay.hidden = false
-    if (!reducedMotion.matches) transitionBlur(1, 260)
-    close.focus()
-  }
-  async function hide() {
-    if (closing || overlay.hidden) return
-    closing = true
-    if (!reducedMotion.matches) {
-      closingFrom = transitionBlur(0, 175)
-      const panel = overlay.querySelector('section')
-      const exit = panel.animate(
-        [{ transform: getComputedStyle(panel).transform }, { transform: 'translateY(.52em) scale(.78)' }],
-        { duration: 175, easing: 'ease-in' },
-      )
-      overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 175, easing: 'ease-in' })
-      await exit.finished.catch(() => {})
-    }
-    blur?.cancel()
-    blur = undefined
-    overlay.hidden = true
-    closing = false
-    canvas.inert = toolbar.inert = false
-    opener.focus()
-  }
-  for (const id of ['album', 'goals']) {
-    const button = document.getElementById(id)
-    button.onclick = () => show(button)
-  }
-  close.onclick = hide
-  overlay.onclick = (e) => {
-    if (e.target === overlay) hide()
-  }
-  addEventListener('keydown', (e) => {
-    if (!overlay.hidden && e.key === 'Escape') hide()
-  })
-  let previous = 0
-  return {
-    get animateCamera() {
-      return !!blur
-    },
-    get zoomOut() {
-      if (!blur) return 0
-      const progress = blur.effect.getComputedTiming().progress ?? 0
-      return closing ? closingFrom * (1 - progress) : progress
-    },
-    get open() {
-      return !overlay.hidden
-    },
-    record(id) {
-      totals[id]++
-    },
-    update(stack, done) {
-      const count = stack.length
-      if (count !== previous) {
-        // The entire stack leaves together. Keep each gift visible until its exit ends.
-        if (!count) {
-          for (const [i, cell] of Array.from(slots.children).entries()) {
-            if (reducedMotion.matches) cell.remove()
-            else
-              cell.animate(
-                [
-                  { transform: 'scale(1)' },
-                  { transform: 'translateY(-45%) scale(0)', marginInline: '-.595em' },
-                ],
-                {
-                  duration: 180,
-                  delay: i * 35,
-                  easing: 'ease-in',
-                  fill: 'forwards',
-                },
-              ).onfinish = () => cell.remove()
-          }
-        }
-        for (let i = previous; i < count; i++) {
-          const cell = document.createElement('div')
-          cell.innerHTML = parcel(stack[i].id)
-          slots.append(cell)
-        }
-        previous = count
-        best = Math.max(best, count)
-        counter(held, count + '/' + limit)
-      }
-      counter(delivered, String(done))
-    },
+import { icon, icons } from './icons.js'
+import {
+  tools,
+  zones,
+  count,
+  value,
+  costs,
+  quests,
+  tapPower,
+  pace,
+  sites,
+  inside,
+  holdTime,
+  order,
+  buy,
+  train,
+  claim,
+  zoneAt,
+  requirement,
+  canEnter,
+} from './game.js'
+const $ = (id) => document.getElementById(id)
+const fmt = (v) => v.toLocaleString('en-US')
+const label = (id, s) => {
+  if ($(id).textContent !== s) $(id).textContent = s
+}
+const html = (id, s) => {
+  if ($(id).dataset.value !== s) {
+    $(id).dataset.value = s
+    $(id).innerHTML = s
   }
 }
-
-export function greeting(anchor, t, visibility) {
-  const label = document.getElementById('greeting')
-  const { width: innerWidth, height: innerHeight } = viewport()
-  const x = ((anchor.x + 1) * innerWidth) / 2,
-    y = ((1 - anchor.y) * innerHeight) / 2
-  const gap = Math.min(innerWidth, innerHeight) * 0.026 + 14
-  // Attenuate at the viewport edges as well as with distance from the player.
-  const edge = Math.min(x, innerWidth - x, y - gap, innerHeight + gap - y)
-  const progress = visibility * smooth(0, 32, edge)
-  label.hidden = Math.abs(anchor.z) > 1 || progress < 0.001
-  if (label.hidden) return
-  const cx = Math.min(innerWidth - 33, Math.max(33, x))
-  const cy = y - gap + Math.sin(t * 1.9) * 1.8 + 6 * (1 - progress)
-  // A short overshoot as the balloon opens from its tip.
-  const scale = 1 + (progress - 1) ** 2 * (2.4 * progress - 1)
-  label.style.transform = `translate3d(${cx}px,${cy}px,0) translate(-50%,-100%) scale(${scale})`
+const price = (n) => icon('coin') + fmt(n)
+export function hud(p, canvas, actions) {
+  const font = new FontFace('Montserrat', 'url(' + latin + ')', { weight: '900' })
+  document.fonts.add(font)
+  font.load().catch(console.warn)
+  icons()
+  let modal = '',
+    timer,
+    lastFocus
+  function toast(text) {
+    label('message', text)
+    $('message').hidden = false
+    clearTimeout(timer)
+    timer = setTimeout(() => ($('message').hidden = true), 1950)
+  }
+  function popup(text, key, x = '50%', y = '47%') {
+    const el = document.createElement('div')
+    el.className = 'pop'
+    el.style.left = x
+    el.style.top = y
+    el.innerHTML = icon(key) + text
+    $('hud').append(el)
+    el.onanimationend = () => el.remove()
+  }
+  function close() {
+    $('overlay').hidden = true
+    modal = ''
+    canvas.inert = $('hud').inert = false
+    lastFocus?.focus?.({ preventScroll: true })
+  }
+  function open(name) {
+    if (!modal) lastFocus = document.activeElement
+    modal = name
+    canvas.inert = $('hud').inert = true
+    canvas.dispatchEvent(new Event('suspendinput'))
+    $('overlay').hidden = false
+    $('items').scrollTop = 0
+    render()
+    $('close').focus({ preventScroll: true })
+  }
+  function render() {
+    label('title', { shop: 'Shovels', speed: 'Speed training', quests: 'Quests', map: 'Travel' }[modal])
+    html('wallet', price(p.cash))
+    const list = $('items'),
+      top = list.scrollTop
+    list.replaceChildren()
+    function row(name, desc, button, fn, thumb, tag, color = '#52caf5', active = false) {
+      const e = document.createElement('div')
+      e.className = 'row' + (active ? ' active' : '')
+      e.style.setProperty('--rarity', color)
+      e.innerHTML =
+        (thumb ? '<div class="thumb">' + icon(thumb) + '</div>' : '') +
+        '<div class="desc">' +
+        (tag ? '<span class="tag">' + tag + '</span>' : '') +
+        name +
+        '<small>' +
+        desc +
+        '</small></div><button class="btn">' +
+        button +
+        '</button>'
+      const b = e.querySelector('button')
+      b.disabled = !fn
+      b.onclick = () => {
+        if (!fn()) return
+        actions.success()
+        if (modal) render()
+      }
+      list.append(e)
+    }
+    let note = ''
+    if (modal === 'shop') {
+      tools.forEach((b, i) => {
+        const active = p.tool === i,
+          big = count(p) > b.capacity,
+          owned = p.owned[i]
+        row(
+          b.name,
+          b.capacity + ' scoops · ' + b.width + ' m wide' + (b.power ? ' · +' + b.power + ' push' : ''),
+          active ? 'Equipped' : big ? 'Sell first' : owned ? 'Equip' : price(b.price),
+          !active && !big && (owned || p.cash >= b.price) && (() => buy(p, i)),
+          'tool' + i,
+          b.rarity,
+          b.color,
+          active,
+        )
+      })
+      note = 'Equipped shovels add push power in thick ice cream.'
+    } else if (modal === 'speed') {
+      row(
+        'Speed  ·  Lv. ' + p.speed,
+        pace(p).toFixed(2) +
+          ' m/s' +
+          (p.speed < costs.length ? '  →  ' + (pace(p) + 0.55).toFixed(2) + ' m/s' : ''),
+        p.speed === costs.length ? 'Max' : price(costs[p.speed]),
+        p.cash >= costs[p.speed] && (() => train(p)),
+        'boot',
+      )
+      row(
+        'Strength',
+        'Every two speed levels add +1 per tap.',
+        '+' + tapPower(p) + ' / tap',
+        null,
+        'muscle',
+        null,
+        '#ffa814',
+      )
+      note = 'Tap anywhere on the snow or press Space to train.'
+    } else if (modal === 'map') {
+      row(
+        'Frosty Plaza',
+        'Shovels, speed training and sales',
+        'Go',
+        () => {
+          close()
+          actions.travel(-1)
+          return true
+        },
+        'home',
+      )
+      zones.forEach((b, i) => {
+        const unlocked = p.best >= i
+        row(
+          b.name,
+          b.flavor +
+            ' · ' +
+            b.price +
+            ' per scoop<br>' +
+            (unlocked
+              ? 'Travel unlocked'
+              : canEnter(p, i)
+                ? 'Reach the gate to unlock travel'
+                : requirement(i)),
+          unlocked ? 'Go' : 'Locked',
+          unlocked &&
+            (() => {
+              close()
+              actions.travel(i)
+              return true
+            }),
+          'roll',
+          'Area ' + (i + 1),
+          b.trim,
+        )
+      })
+      note = 'Walk to each new area once to unlock fast travel.'
+    } else {
+      const q = order(p)
+      row(
+        'Ice cream order',
+        'Sell ' + zones[q.i].flavor.toLowerCase() + ' scoops · ' + p.served + ' / ' + q.goal,
+        '+' + price(q.reward),
+        null,
+        'roll',
+        'Auto bonus',
+        zones[q.i].trim,
+      )
+      const rank = ([, key, n], i) => (p.claimed[i] ? 2 : p[key] >= n ? 0 : 1)
+      quests
+        .map((q, i) => i)
+        .sort((a, b) => rank(quests[a], a) - rank(quests[b], b))
+        .forEach((i) => {
+          const [name, key, n, reward] = quests[i]
+          const ready = p[key] >= n && !p.claimed[i]
+          row(
+            name,
+            Math.min(n, p[key]) + ' / ' + n + ' · ' + fmt(reward) + ' coins',
+            p.claimed[i] ? 'Done' : ready ? 'Claim' : 'In progress',
+            ready && (() => claim(p, i)),
+            null,
+            null,
+            undefined,
+            ready,
+          )
+        })
+      note = 'Collect 5 coins less than 4 seconds apart for a 10-second coin rush!'
+    }
+    label('note', note)
+    list.scrollTop = top
+  }
+  $('tool').onclick = () => open('shop')
+  $('map').onclick = () => open('map')
+  $('quests').onclick = () => open('quests')
+  $('close').onclick = close
+  $('overlay').onclick = (e) => {
+    if (e.target === $('overlay')) close()
+  }
+  $('power').onclick = () => actions.tap()
+  $('back').onclick = () => actions.travel(-2)
+  for (const id of ['power', 'back']) $(id).addEventListener('pointerdown', (e) => e.preventDefault())
+  addEventListener('keydown', (e) => {
+    if (modal) {
+      if (e.code === 'Escape') close()
+      return
+    }
+    if (e.code === 'Space' && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault()
+      if (!e.repeat) actions.tap()
+    }
+    if (e.code === 'KeyQ' && !e.repeat) open('quests')
+    if (e.code === 'KeyR' && !e.repeat && count(p)) actions.travel(-2)
+  })
+  let previousZone = -1,
+    banner
+  function announceZone(i) {
+    if (i === previousZone) return
+    previousZone = i
+    const node = $('location')
+    banner?.cancel()
+    node.hidden = i < 0
+    if (i < 0) return
+    node.textContent = zones[i].emoji + '  ' + zones[i].name
+    banner = node.animate(
+      [{ opacity: 0 }, { opacity: 1, offset: 0.09 }, { opacity: 1, offset: 0.72 }, { opacity: 0 }],
+      { duration: 2800, easing: 'linear' },
+    )
+    banner.onfinish = () => {
+      node.hidden = true
+    }
+  }
+  function update(pos, elapsed, combo) {
+    const b = tools[p.tool],
+      n = count(p),
+      v = value(p),
+      i = zoneAt(pos.z)
+    label('cash', fmt(p.cash))
+    label('strength', fmt(p.strength))
+    label('gain', '+' + tapPower(p) + ' / tap')
+    label('load', n + ' / ' + b.capacity)
+    $('tool').style.setProperty('--rarity', b.color)
+    $('tool').title = b.name
+    html('tool', icon('tool' + p.tool) + '<span>' + b.rarity + '</span>')
+    $('fill').style.width = (n / b.capacity) * 100 + '%'
+    $('badge').hidden = !quests.some((q, j) => !p.claimed[j] && p[q[1]] >= q[2])
+    const near = inside(pos, sites.sell, 1.14),
+      selling = elapsed > 0
+    const q = order(p),
+      bonus = p.served + p.roll[q.i] >= q.goal ? q.reward : 0
+    $('back').hidden = !n || near
+    $('offer').hidden = !near
+    $('hold').hidden = !selling
+    $('meter').hidden = selling
+    if (near) html('offer', v ? 'Sell for ' + price(v + bonus) : 'Roll is empty')
+    if (n && !near) html('back', (n === b.capacity ? 'Full! ' : '') + 'Return to sell ' + price(v + bonus))
+    $('bar').style.width = (elapsed / holdTime) * 100 + '%'
+    announceZone(i)
+    $('chain').hidden = !combo.chain && !combo.time
+    if (combo.time) label('chain', '2× coins  ·  ' + Math.ceil(combo.time) + 's')
+    else if (combo.chain)
+      label('chain', combo.chain + ' / 5 for rush  ·  ' + Math.ceil(combo.remaining) + 's')
+    let tip = ''
+    if (i >= 0) {
+      const next = zones[i + 1]
+      if (next && next.start + pos.z < 7 && !canEnter(p, i + 1)) tip = 'Need ' + requirement(i + 1)
+      else if (!n) tip = 'Move over fresh ice cream'
+    } else if (near && n && !selling) tip = 'Stand on SELL'
+    else if (!n && !p.sales && !near)
+      tip = navigator.maxTouchPoints
+        ? 'Tap for strength  ·  Drag to scoop'
+        : p.strength
+          ? 'Drag or use WASD to scoop'
+          : 'Tap for strength   ·   Drag or WASD to move'
+    $('hint').hidden = !tip
+    if (tip) {
+      label('hint', tip)
+      $('hint').style.bottom = near || n ? 'calc(var(--bottom) + 2.34rem)' : ''
+    }
+  }
+  return {
+    get open() {
+      return !!modal
+    },
+    show: open,
+    toast,
+    popup,
+    update,
+  }
 }
